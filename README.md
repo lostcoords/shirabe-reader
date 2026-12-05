@@ -2,7 +2,7 @@
 
 Read Japanese across the web with offline dictionary lookup, furigana, and vocabulary mining for [Shirabe](https://shirabe.org).
 
-Shirabe Reader supports Firefox and Chromium browsers from one source tree. Lookup and local page parsing work without an account after installing a dictionary pack. Connecting a Shirabe account adds personal dictionaries and study state; saving words requires Pro.
+Shirabe Reader supports Firefox and Chromium browsers from one source tree. Hover lookup works offline and without an account once a dictionary pack is installed. Connect a Shirabe account and Reader marks the words on each page with furigana and what you know, using Shirabe's parser while you are online. Saving words requires Pro.
 
 The Reader works with ordinary pages, YouTube and Netflix subtitles, asbplayer, and Mokuro OCR text.
 
@@ -20,7 +20,7 @@ In Firefox, open `about:debugging#/runtime/this-firefox`, select **Load Temporar
 
 In Chrome or Brave, open the extensions page, enable **Developer mode**, select **Load unpacked**, and choose `dist/chrome`.
 
-Open the toolbar popup, select **Dictionary**, and install the dictionary. You can then hover Japanese words without a network connection. Connect your account there to enable personal features.
+Open the toolbar popup, select **Dictionary**, and install the dictionary. You can then hover Japanese words without a network connection. Connect your account there to have pages marked with furigana and your study state.
 
 ## Develop
 

@@ -2,7 +2,7 @@
   "name": "shirabe-reader",
   "version": "0.4.0",
   "private": true,
-  "description": "Parse Japanese on any web page and look it up with Shirabe.",
+  "description": "Hover Japanese on any web page to look it up with Shirabe.",
   "type": "module",
   "scripts": {
     "build": "node build.mjs firefox",
