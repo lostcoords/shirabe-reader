@@ -18,9 +18,11 @@ Use Jujutsu when `.jj/` exists. Use dav-mode only when the user explicitly reque
 
 Consume released `@shirabe-org/api` and `@shirabe-org/card` packages. `npm run sdk:link` temporarily links a sibling SDK for local work; `npm ci` restores registry packages.
 
-Language resources and tokenizer corpus snapshots are imported from Shirabe. Run `bin/reader sync-contract` in Shirabe to update them, and `bin/reader check-contract` there to verify equality. Commit both repositories when these inputs change.
+Shirabe's tokenizer (`app/models/tokenizer.rb`) is the single source of truth for cutting text into words. Reader never segments a page: marks, study state, furigana and word wrapping come from `/api/v1/parse`, only for a signed-in reader who shares page text. Hover lookup is Yomitan-style, the longest dictionary match from the caret plus deinflection, and needs no account. Do not add a local segmenter, merge rules or a parity corpus back.
 
-`npm test` runs the corpora against a committed slice of the real dictionary pack. Set `SHIRABE_PACK` to a full pack's absolute path to run against it instead; `npm run fixture-pack -- <full pack>` recuts the slice. Rails parity scripts accept `SHIRABE_PATH`; combined audits accept `SHIRABE_WEB_AUDIT` and divergence sweeps accept `SHIRABE_WEB_EXPORT`.
+The language tables in `src/common/resources/` (deinflection transforms, irregular forms, inflection labels, romaji) are this repository's own copies. A grammar fix that changes how hover deinflects belongs here; a fix to how page text is cut belongs in Shirabe's tokenizer.
+
+Ranking suites run against a committed slice of the real dictionary pack. Set `SHIRABE_PACK` to a full pack's absolute path to run against it instead; `npm run fixture-pack -- <full pack> [text…]` recuts the slice.
 
 ## Shared desktop
 

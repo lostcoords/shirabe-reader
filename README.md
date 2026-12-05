@@ -77,7 +77,7 @@ npm run build:chrome
 npm run lint:firefox
 ```
 
-The suite runs every tokenizer corpus row against a committed slice of the real dictionary pack. To run against a full pack instead, set `SHIRABE_PACK` to the absolute path of its `.ndjson.gz` file. When the corpora gain a sentence, a test names it; recut the slice with `npm run fixture-pack -- <full pack>`.
+The ranking suites run against a committed slice of the real dictionary pack. To run against a full pack instead, set `SHIRABE_PACK` to the absolute path of its `.ndjson.gz` file. A test that needs a text the slice was not cut for names it; recut the slice with `npm run fixture-pack -- <full pack> <text>`.
 
 For the installed Chromium checks:
 
@@ -86,9 +86,9 @@ npx playwright install chromium
 npm run verify:installed:chrome
 ```
 
-Shirabe owns the canonical language tables and shared evaluation corpora. This repository vendors their exported snapshots so builds and fixture tests need no Rails checkout. In Shirabe, run `bin/reader check-contract` to check those inputs or `bin/reader sync-contract` to update them. Set `SHIRABE_READER_PATH` there when this repository is not its sibling.
+Shirabe's tokenizer is the only one that cuts page text into words: page marks, study colours and furigana come from `/api/v1/parse`. This extension never segments a page. Its hover lookup takes the longest dictionary word at the pointer, the way Yomitan does, and deinflects it with its own copies of the language tables in `src/common/resources/`.
 
-The Rails parity scripts use `SHIRABE_PATH`, defaulting to `../shirabe`. Set `SHIRABE_WEB_AUDIT` to a backend contextual audit report or `SHIRABE_WEB_EXPORT` to a divergence-sweep export when running those cross-engine checks.
+The Firefox install check (`npm run verify:install:firefox -- <pack dir>`) compares offline lookups with the website's search through Shirabe's `script/export_search_parity.rb`, found at `SHIRABE_PATH` (default `../shirabe`).
 
 ## Release
 

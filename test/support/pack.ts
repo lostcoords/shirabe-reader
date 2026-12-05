@@ -2,19 +2,15 @@ import { createHash } from "node:crypto";
 import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { createGunzip, gzipSync } from "node:zlib";
-import { parse as parseYaml } from "yaml";
 import { deinflect } from "../../src/common/deinflect.js";
 import { searchReadings } from "../../src/common/romaji.js";
 import { installDictionary, lookupVariants, removeDictionary, type PackManifest } from "../../src/common/offline-dictionary.js";
 
-// Dictionary-pack plumbing shared by every corpus harness: the segmentation
-// suites and the divergence sweep. All three used to carry their own copy of
-// this, which is how the sweep ended up subsetting at a different span cap than
-// the suites without anyone noticing.
+// Dictionary-pack plumbing for the suites that install a pack.
 
-// A slice of the real pack holding every entry the corpora below could look up,
-// so a clean checkout runs every corpus row against real JMdict data.
-// `npm run fixture-pack -- <full pack>` cuts it again.
+// A slice of the real pack holding every entry its recorded texts could look up,
+// so a clean checkout runs ranking cases against real JMdict data.
+// `npm run fixture-pack -- <full pack> [text…]` cuts it again.
 export const FIXTURE_PACK = "test/fixtures/dictionary-pack/slice.ndjson.gz";
 export const FIXTURE_PACK_RECORD = "test/fixtures/dictionary-pack/slice.json";
 
@@ -23,24 +19,15 @@ export type FixturePackRecord = {
   texts: string[];
 };
 
-const CORPORA = ["cross_engine", "segmentation", "search_mapping", "contextual_boundaries", "click_positions"];
-
-// The span cap the asserting corpora subset at. Long enough for the longest
-// grammar expressions a case can pin.
+// The span cap a slice is subset at. Long enough for the longest expressions a
+// case can pin.
 export const CORPUS_MAX_SPAN = 24;
 
-/** The dictionary pack the corpus suites run against: `$SHIRABE_PACK`, or the committed slice. */
+/** The dictionary pack the ranking suites run against: `$SHIRABE_PACK`, or the committed slice. */
 export function corpusPackPath(): string {
   const override = process.env.SHIRABE_PACK;
   if (override && !existsSync(override)) throw new Error(`SHIRABE_PACK points at ${override}, which does not exist`);
   return override || FIXTURE_PACK;
-}
-
-/** Every sentence and query in the shared tokenizer corpora. */
-export function corpusTexts(): string[] {
-  return CORPORA.flatMap((name) =>
-    (parseYaml(readFileSync(`test/fixtures/tokenizer_eval/${name}.yml`, "utf8")) as Array<{ sentence: string; queries?: string[] }>)
-      .flatMap((row) => [row.sentence, ...(row.queries ?? [])]));
 }
 
 let fixtureKeys: Set<string> | undefined;
@@ -78,8 +65,8 @@ export async function* packLines(path: string): AsyncGenerator<string> {
  * standardisation), and the dictionary forms those deinflect to.
  *
  * The deinflected forms are easy to forget and essential: 読む never appears
- * inside 読みませんでした, so a substring-only filter starves the parser of the
- * entry it needs and makes a healthy parser look broken.
+ * inside 読みませんでした, so a substring-only filter starves the lookup of the
+ * entry it needs.
  */
 export function lookupKeys(sentences: string[], maxSpan = CORPUS_MAX_SPAN): Set<string> {
   const keys = new Set<string>();

@@ -3,8 +3,8 @@ import test from "node:test";
 import { deinflect, displayInflections, inflectionLabel, matchesPos, posConditionFlags } from "../src/common/deinflect.js";
 import irregularCases from "./fixtures/irregular-parity.json";
 
-// Deliberately NOT driven by test/tokenizer_eval/deinflection.yml, though at a
-// glance the two look like the same table. That corpus asserts the hint the
+// Deliberately NOT driven by Shirabe's test/tokenizer_eval/deinflection.yml,
+// though at a glance the two look like the same table. That corpus asserts the hint the
 // website renders under the search bar (Inflection.resolve), which is gated by
 // whether the surface is its own headword: it holds `見れる → no hint at all`,
 // because JMdict lists 見れる. This file asserts the raw rule chain, where 見れる
