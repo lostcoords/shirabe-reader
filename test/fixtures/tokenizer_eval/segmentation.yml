@@ -312,7 +312,7 @@
     The same promotion through a longer chain (negative + progressive + te-form).
     Both readings are real Japanese, "he hasn't changed" and "he isn't eccentric",
     and no context in the span separates them; the card front follows the verb,
-    and the sources modal offers the swap (docs/specs/anki.md §1).
+    and the sources modal offers the swap.
 
 - name: form-entry-vs-te-auxiliary
   sentence: 街がどんどん変わっていった

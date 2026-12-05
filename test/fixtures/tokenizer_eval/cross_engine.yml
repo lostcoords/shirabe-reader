@@ -385,7 +385,7 @@
 #
 # Not a claim that the eccentric reading is wrong: 彼はちょっと変わっていた really
 # is "he was a bit odd", and nothing in the span says which. The card front
-# follows the verb and the sources modal offers the swap (docs/specs/anki.md §1).
+# follows the verb and the sources modal offers the swap.
 - name: form-entry-inflected-lemmas-to-its-verb
   sentence: 町の様子が変わっていた。
   lemmas: { 変わっていた: 変わる }
