@@ -138,19 +138,22 @@ function boot(): void {
       if (parsed && isTopFrame) startMetrics();
     }
 
-    // asbplayer injects subtitle text into arbitrary video hosts (and iframes).
-    // Always watch when connected: no-op until `.asbplayer-offscreen` appears.
-    // Not exclusive: page scanning and custom adapters still run in the top frame.
-    if (mode !== "off") startAsbplayer(showFurigana);
+    // Every mark on a page is Shirabe's cut of it, so without an account that
+    // may send page text nothing is rewritten: captions included. Hover lookup
+    // still reads the page from the local dictionary.
+    if (mode === "off" || !canMarkWords(config)) return;
 
-    // Subframes only run the asbplayer watcher (above). Host-rule page parsing
-    // stays top-frame so nested ads/widgets don't get UI.
-    if (!isTopFrame) {
-      return;
-    }
+    // asbplayer injects subtitle text into arbitrary video hosts (and iframes):
+    // a no-op until `.asbplayer-offscreen` appears. Not exclusive: page marks and
+    // custom adapters still run in the top frame.
+    startAsbplayer(showFurigana);
 
-    if (mode === "auto" && !parsed && rule?.custom) startCustomParser(rule.custom);
-    else if (mode === "auto" && !parsed && canMarkWords(config) && marksWithoutAsking(location.href, rule, config.markHosts)) parsePage();
+    // Subframes only run the asbplayer watcher (above). Host-rule page marks
+    // stay top-frame so nested ads/widgets don't get UI.
+    if (!isTopFrame || mode !== "auto" || parsed) return;
+
+    if (rule?.custom) startCustomParser(rule.custom);
+    else if (marksWithoutAsking(location.href, rule, config.markHosts)) parsePage();
   }
 
   function startCustomParser(custom: NonNullable<HostRule["custom"]>): void {

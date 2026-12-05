@@ -33,6 +33,7 @@ const suites = [
   { name: "background-writes.test.ts", entry: "test/background-writes.test.ts" },
   { name: "content-shortcuts.test.ts", entry: "test/content-shortcuts.test.ts" },
   { name: "content-hover.test.ts", entry: "test/content-hover.test.ts" },
+  { name: "content-marks.test.ts", entry: "test/content-marks.test.ts" },
 ];
 
 const requested = process.argv.slice(2);

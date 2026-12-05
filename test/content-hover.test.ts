@@ -21,7 +21,8 @@ chrome.runtime.sendMessage = (async (message: Request) => {
   return { ok: false, error: "not in this test" };
 }) as never;
 globalThis.chrome = chrome as never;
-const window = installWindow({ frames: true, html: "<p>日本語を話す</p>" });
+const window = installWindow({ frames: true,
+  html: '<p>日本語を話す</p><video></video><div class="asbplayer-offscreen"><div id="line">猫を見た</div></div>' });
 Object.assign(globalThis, { location: window.location });
 const text = window.document.querySelector("p")!.firstChild!;
 Object.assign(window.document, { caretPositionFromPoint: () => ({ offsetNode: text, offset: 0 }) });
@@ -43,6 +44,17 @@ test("hovering raw text looks up the text from the pointer on, and leaves the pa
     "one lookup of the text at the caret, with no sentence for a tokenizer to cut");
   assert.equal(window.document.querySelector("p")!.innerHTML, "日本語を話す", "the page text is untouched");
   assert.equal(sent.some((message) => message.type === "parseBatchOnline"), false, "a signed-out reader sends no page text");
+});
+
+test("a signed-out reader's subtitles are left as the page drew them", async () => {
+  await booted;
+  window.document.getElementById("line")!.textContent = "犬を見た";
+  await wait(200);
+
+  assert.equal(window.document.querySelector(".sb-word"), null, "no word is wrapped anywhere on the page");
+  assert.equal(window.document.getElementById("line")!.innerHTML, "犬を見た");
+  assert.deepEqual(sent.filter((message) => /parse/i.test(message.type)), [],
+    "no subtitle text went anywhere to be cut, on this device or off it");
 });
 
 test.after(() => window.happyDOM.close());

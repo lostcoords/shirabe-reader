@@ -1,4 +1,4 @@
-import { parse } from "../parser.js";
+import { markNow } from "../parser.js";
 import { noteCue } from "../cues.js";
 
 export type DynamicIntegration = "netflix" | "mokuro";
@@ -32,15 +32,18 @@ export function startDynamicReader(integration: DynamicIntegration, showFurigana
 // Exported with an injectable parser so maintained site fixtures can prove the
 // selector and context contract without loading a third-party application.
 //
-// Netflix keeps the structure-preserving page parser: timed-text containers
-// often hold several absolutely positioned line spans, and an atomic
-// replaceChildren (YouTube-style) would wipe that layout. YouTube/asbplayer
-// use parseCaptionElement because each target is a single styled cue.
+// Netflix marks text node by text node: timed-text containers often hold
+// several absolutely positioned line spans, and an atomic replaceChildren
+// (YouTube-style) would wipe that layout. YouTube/asbplayer use
+// parseCaptionElement because each target is a single styled cue. A target
+// Shirabe cannot cut stays as it is.
+const markTarget: ParseTarget = (target, showFurigana) => markNow(target, showFurigana).catch(() => 0);
+
 export async function parseDynamicTargets(
   root: Document | Element,
   integration: DynamicIntegration,
   showFurigana: boolean,
-  parseTarget: ParseTarget = parse,
+  parseTarget: ParseTarget = markTarget,
 ): Promise<number> {
   const targets = [...root.querySelectorAll<HTMLElement>(SELECTORS[integration])];
   let parsed = 0;

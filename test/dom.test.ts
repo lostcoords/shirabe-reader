@@ -9,7 +9,7 @@ function installDom(html: string): globalThis.Window & typeof globalThis {
   return installWindow({ html }) as unknown as globalThis.Window & typeof globalThis;
 }
 
-test("page scanning sends Japanese widths unchanged without scanning Latin-only text", async () => {
+test("marking a page sends Japanese widths unchanged and never sends Latin-only text", async () => {
   const japanese = ["ﾊﾞﾅﾅ", "ﾊﾟﾝ", "ｺｰﾋｰ", "バナナ", "猫", "ＣＤ"];
   const latin = ["hello", "hola", "benkyou shimashita", "123"];
   const window = installDom([...japanese, ...latin].map((text) => `<p>${text}</p>`).join(""));
@@ -17,14 +17,14 @@ test("page scanning sends Japanese widths unchanged without scanning Latin-only 
   const original = ext.runtime.sendMessage;
   const seen: string[] = [];
   ext.runtime.sendMessage = async (message: { type: string; texts?: string[] }) => {
-    if (message.type !== "parseBatch") return { ok: true, states: {} };
+    if (message.type !== "parseBatchOnline") return { ok: true, states: {} };
     seen.push(...(message.texts ?? []));
-    return { ok: true, tokens: (message.texts ?? []).map(() => []) };
+    return { ok: true, accepted: true, studied: true, tokens: (message.texts ?? []).map(() => []) };
   };
   try {
-    const { parse, setParsingPaused } = await import("../src/content/parser.js");
+    const { markNow, setParsingPaused } = await import("../src/content/parser.js");
     setParsingPaused(false);
-    assert.equal(await parse(window.document.body, false), japanese.length);
+    assert.equal(await markNow(window.document.body, false), japanese.length);
     assert.deepEqual(seen, japanese);
     assert.equal(window.document.body.textContent, [...japanese, ...latin].join(""));
   } finally {
@@ -363,7 +363,7 @@ test("streaming captions don't fold furigana readings back into the source", asy
   const { ext } = await import("../src/common/browser.js");
   const original = ext.runtime.sendMessage;
   ext.runtime.sendMessage = async (m: { type: string; texts?: string[] }) => {
-    if (m.type !== "parseBatch") return { ok: true, states: {} };
+    if (m.type !== "parseBatchOnline") return { ok: true, states: {} };
     const text = m.texts?.[0] ?? "";
     const tokens = [];
     for (let i = 0; i < text.length; ) {
@@ -375,7 +375,7 @@ test("streaming captions don't fold furigana readings back into the source", asy
         i += 4;
       } else i += 1;
     }
-    return { ok: true, tokens: [tokens] };
+    return { ok: true, accepted: true, studied: true, tokens: [tokens] };
   };
 
   try {
@@ -651,15 +651,15 @@ test("a reading the page already supplies is never parsed as text", async () => 
   const original = ext.runtime.sendMessage;
   const seen: string[] = [];
   ext.runtime.sendMessage = async (message: { type: string; texts?: string[] }) => {
-    if (message.type !== "parseBatch") return { ok: true, states: {} };
+    if (message.type !== "parseBatchOnline") return { ok: true, states: {} };
     seen.push(...(message.texts ?? []).map((text) => text.trim()));
-    return { ok: true, tokens: (message.texts ?? []).map(() => []) };
+    return { ok: true, accepted: true, studied: true, tokens: (message.texts ?? []).map(() => []) };
   };
 
   try {
-    const { parse, setParsingPaused } = await import("../src/content/parser.js");
+    const { markNow, setParsingPaused } = await import("../src/content/parser.js");
     setParsingPaused(false);
-    await parse(window.document.body, false, { filter: rule?.filter });
+    await markNow(window.document.body, false, { filter: rule?.filter });
   } finally {
     ext.runtime.sendMessage = original;
   }

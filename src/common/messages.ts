@@ -26,11 +26,10 @@ export type SentenceCapture = {
   /** End of the mined line, so the card holds a range and not just a cue-in. */
   mediaEndMs?: number;
   /**
-   * How WE cut this line into words, in order, joining back to `text` exactly.
-   * Only this extension ever held the page, so this is the only tokenization of
-   * it that exists: without it the server reads the line again with Sudachi and
-   * the learner's card ends up pointing into a sentence cut differently from
-   * the one they were looking at. Advisory, and dropped server-side unless the
+   * The cut this line was marked with on the page, in order, joining back to
+   * `text` exactly: Shirabe's own, from /api/v1/parse, so the card points into
+   * the sentence as the reader saw it drawn. Omitted for a word found by hover,
+   * where the server cuts the line itself. Dropped server-side unless the
    * surfaces rebuild the text.
    */
   tokens?: { surface: string }[];

@@ -19,9 +19,9 @@ const CAPTION_SELECTOR = ".asbplayer-offscreen, .asbplayer-subtitles, .asb-subti
 const PARSED_FLAG = "sbParsed"; // dataset key on the wrapper we insert
 let paused = false;
 
-// One background message covers many text nodes at once. The background returns
-// one token list per input, preserving offsets and keeping message overhead bounded.
-const LOCAL_BATCH_CHARS = 1900;
+// Every word on the page comes from Shirabe's tokenizer, through /api/v1/parse.
+// The extension never cuts page text itself: without an account or a network the
+// page is left as it is, and hover lookup reads the dictionary on its own.
 const MARK_REQUEST_CHARS = 500;
 const SCROLL_SETTLE_MS = 150;
 const MARKS_UNAVAILABLE = "Word marks are unavailable right now. Lookup still works.";
@@ -58,38 +58,6 @@ function parseableTextNode(node: Node, filter?: string, caption = false): number
   if (!caption && parent.closest(CAPTION_SELECTOR)) return NodeFilter.FILTER_REJECT;
   if (filter && parent.closest(filter)) return NodeFilter.FILTER_REJECT;
   return NodeFilter.FILTER_ACCEPT;
-}
-
-// Group nodes into batches whose combined text stays under the char cap.
-function batchNodes(nodes: Text[], limit: number): Text[][] {
-  const batches: Text[][] = [];
-  let current: Text[] = [];
-  let length = 0;
-  for (const node of nodes) {
-    const size = (node.nodeValue ?? "").length + 1; // +1 rough per-element overhead
-    if (current.length && length + size > limit) {
-      batches.push(current);
-      current = [];
-      length = 0;
-    }
-    current.push(node);
-    length += size;
-  }
-  if (current.length) batches.push(current);
-  return batches;
-}
-
-// Parse a batch of nodes in one local-worker request. Results stay index-aligned,
-// so each original text node can be replaced with its own detached wrapper.
-async function parseBatch(nodes: Text[], showFurigana: boolean): Promise<void> {
-  const generation = renderGeneration;
-  const texts = nodes.map((node) => node.nodeValue ?? "");
-  const res = await send({ type: "parseBatch", texts });
-  if (!res.ok) throw new Error(res.error);
-  if (res.dictionaryInstalling) throw new Error("The offline dictionary is still installing.");
-  if (paused || generation !== renderGeneration) return;
-
-  renderNodes(nodes, texts, res.tokens, showFurigana);
 }
 
 function renderNodes(nodes: Text[], texts: string[], tokens: ParsedToken[][], showFurigana: boolean, studied = false): void {
@@ -132,6 +100,9 @@ export function splitForMarks(text: string, limit = MARK_REQUEST_CHARS): string[
 }
 
 let markRequests: Promise<unknown> = Promise.resolve();
+// Shirabe's own answer to "when may I ask again?", from its last Retry-After.
+// Every caller waits it out, captions included, which ask once a cue.
+let marksRefusedUntil = 0;
 
 // One request at a time per tab, so a long page waits its turn instead of holding
 // several of Shirabe's workers. Returns null when nothing on screen wants the
@@ -163,12 +134,18 @@ export async function requestMarks(texts: string[], wanted: () => boolean = () =
   for (const request of requests) {
     const turn = markRequests.then(async () => {
       if (!wanted()) return null;
+      const wait = marksRefusedUntil - Date.now();
+      if (wait > 0) throw new MarksUnavailable(Math.ceil(wait / 1000));
       return send({ type: "parseBatchOnline", texts: request.map((item) => item.piece) });
     });
     markRequests = turn.catch(() => undefined);
     const response = await turn;
     if (response === null) return null;
-    if (!response.ok || !response.accepted) throw new MarksUnavailable(response.ok ? response.retryAfter : undefined);
+    if (!response.ok || !response.accepted) {
+      const retryAfter = response.ok ? response.retryAfter : undefined;
+      if (retryAfter) marksRefusedUntil = Date.now() + retryAfter * 1000;
+      throw new MarksUnavailable(retryAfter);
+    }
     studied &&= response.studied;
     request.forEach((item, index) => {
       results[item.textIndex]!.push(...(response.tokens[index] ?? []).map((token) => shiftToken(token, item.offset)));
@@ -301,35 +278,33 @@ function sentenceAt(text: string, offset: number): { text: string; start: number
   return { text: raw.trim(), start: start + leading };
 }
 
-// Parse everything under `root` eagerly (used for a selection, where the user
-// wants it now). Returns how many text nodes were processed.
-export async function parse(root: Node, showFurigana: boolean, opts: ParseOptions = {}): Promise<number> {
+// Mark everything under `root` now, each text node as a text of its own: a
+// selection the reader asked for, or a Netflix or Mokuro target whose positioned
+// spans must keep their layout. Returns how many text nodes were marked, and
+// throws when Shirabe cannot cut them; the text is then left as it was.
+export async function markNow(root: Node, showFurigana: boolean, opts: ParseOptions = {}): Promise<number> {
   if (paused) return 0;
+  const generation = renderGeneration;
   const nodes = collectTextNodes(root, opts.filter);
-  // Sequential outer batches keep request size and rendered memory bounded. A
-  // failed batch doesn't sink the rest.
-  for (const batch of batchNodes(nodes, LOCAL_BATCH_CHARS)) {
-    try {
-      await parseBatch(batch, showFurigana);
-    } catch (err) {
-      console.warn("[Shirabe] parse failed for a batch:", err);
-    }
-  }
+  if (!nodes.length) return 0;
+  const texts = nodes.map((node) => node.nodeValue ?? "");
+  const marks = await requestMarks(texts);
+  if (!marks || paused || generation !== renderGeneration) return 0;
+  renderNodes(nodes, texts, marks.tokens, showFurigana, marks.studied);
+  markFailures = 0;
   return nodes.length;
 }
 
-// A selection the reader asked to mark, now. A failure leaves the text as it was.
 export async function markSelection(root: Node, showFurigana: boolean, opts: ParseOptions = {}): Promise<void> {
-  if (paused) return;
-  const generation = renderGeneration;
-  const nodes = collectTextNodes(root, opts.filter);
-  const texts = nodes.map((node) => node.nodeValue ?? "");
-  try {
-    const marks = await requestMarks(texts);
-    if (marks && !paused && generation === renderGeneration) renderNodes(nodes, texts, marks.tokens, showFurigana, marks.studied);
-  } catch {
-    toast(MARKS_UNAVAILABLE, false);
-  }
+  await markNow(root, showFurigana, opts).catch(() => toast(MARKS_UNAVAILABLE, false));
+}
+
+// A caption that could not be marked stays plain text, which hover still reads.
+// Said once, not once a cue.
+function captionUnmarked(): number {
+  markFailures += 1;
+  if (markFailures === 1) toast(MARKS_UNAVAILABLE, false);
+  return 0;
 }
 
 // The active <video>'s current time in milliseconds, or null when the frame has
@@ -370,18 +345,16 @@ export async function parseCaptionElement(root: HTMLElement, showFurigana: boole
   if (!snapshot.trim() || !JAPANESE.test(snapshot)) return 0;
 
   try {
-    const res = await send({ type: "parseBatch", texts: [snapshot] });
-    if (!res.ok) throw new Error(res.error);
-    if (res.dictionaryInstalling) throw new Error("The offline dictionary is still installing.");
-    // Cue moved on while we looked words up: drop the stale result.
-    if (paused || generation !== renderGeneration || !root.isConnected || sourceText(root) !== snapshot) return 0;
-    const tokens = res.tokens[0] ?? [];
+    const marks = await requestMarks([snapshot], () => root.isConnected);
+    // Cue moved on while Shirabe cut it: drop the stale result.
+    if (!marks || paused || generation !== renderGeneration || !root.isConnected || sourceText(root) !== snapshot) return 0;
+    const tokens = marks.tokens[0] ?? [];
     reconcileCaption(root, buildWrapper(snapshot, tokens, showFurigana));
-    queueStateRefresh(tokens);
+    markFailures = 0;
+    if (!marks.studied) queueStateRefresh(tokens);
     return 1;
-  } catch (err) {
-    console.warn("[Shirabe] caption parse failed:", err);
-    return 0;
+  } catch {
+    return captionUnmarked();
   }
 }
 
