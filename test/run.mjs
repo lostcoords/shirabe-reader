@@ -8,15 +8,7 @@ import { bundleTests } from "./support/bundle.mjs";
 // dictionary pack owns the offline-dictionary module singleton and its
 // fake-indexeddb, so sharing a process means tearing a database down under
 // another suite's pending transactions.
-//
-// Segmentation runs as shards: fake-indexeddb never forgets a finished
-// transaction, so one process running the whole corpus slows quadratically.
-const SEGMENTATION_SHARDS = 8;
-
 const suites = [
-  ...Array.from({ length: SEGMENTATION_SHARDS }, (_, shard) => ({
-    name: "segmentation.test.ts", entry: "test/segmentation.test.ts", env: { SEGMENTATION_SHARD: `${shard}/${SEGMENTATION_SHARDS}` },
-  })),
   { name: "all.test.ts", entry: "test/all.test.ts" },
   { name: "watch-build.test.mjs", file: "test/watch-build.test.mjs" },
   { name: "development-reload-server.test.mjs", file: "test/development-reload-server.test.mjs" },

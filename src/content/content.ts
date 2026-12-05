@@ -455,7 +455,7 @@ function boot(): void {
     }
   });
 
-  // Yomitan's other lookup surface, and the escape hatch when our cut is wrong:
+  // Yomitan's other lookup surface, and the escape hatch when a marked cut is wrong:
   // whatever you highlight, looked up as itself, spans ignored. `selectionText`
   // rather than `toString()` because the latter reads the furigana too.
   function lookupSelection(): void {

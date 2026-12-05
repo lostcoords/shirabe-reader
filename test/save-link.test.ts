@@ -55,19 +55,22 @@ test("a quick save links the card even when the word's popup never opened", asyn
   const { ext } = await import("../src/common/browser.js");
   ext.runtime.sendMessage = (async (message: MessageRequest) => {
     sent.push(message);
-    if (message.type === "lookup") {
-      return { ok: true, type: "lookup", definition: { headword: "変わる", entry: "jmdict:1207590", senses: [] } };
+    if (message.type === "lookupWord") {
+      const definition = { headword: "変わる", entry: "jmdict:1207590", senses: [] };
+      return { ok: true, type: "lookupWord", definition, alternatives: [definition] };
     }
     return { ok: true, type: "save", result: { state: "new", created: true, decks: [] } };
   }) as typeof ext.runtime.sendMessage;
 
   const { save } = await import("../src/content/actions.js");
   const word = window.document.createElement("span") as unknown as HTMLElement;
-  word.dataset.lemma = "変わる";
+  Object.assign(word.dataset, { lemma: "変わる", surface: "変わった", reading: "カワッタ" });
   window.document.body.append(word as never);
 
   await save(word);
 
+  assert.deepEqual(sent.find((message) => message.type === "lookupWord"),
+    { type: "lookupWord", surface: "変わった", lemma: "変わる", reading: "カワッタ" }, "asked the way the word's card asks");
   const request = sent.find((message) => message.type === "save") as Extract<MessageRequest, { type: "save" }>;
   assert.equal(request.entry, "jmdict:1207590", "the save asks for the entry it wasn't given");
   assert.equal(word.dataset.entry, "jmdict:1207590", "and remembers it, so a re-save doesn't ask again");

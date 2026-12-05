@@ -23,7 +23,8 @@ export type Page = {
     ONE namespace for every suite, so a key two files both register is whichever
     file the bundle imported last: keep a suite's lemmas its own. */
 export const answers: Record<string, Definition | null> = {};
-export const spanAnswers: Record<string, Definition[]> = {};
+/** What a marked word opens, keyed by its surface: the definition, then the other matches. */
+export const wordAnswers: Record<string, Definition[]> = {};
 /** Every message the popup sent, so a test can assert on what was ASKED. */
 export const asked: Request[] = [];
 
@@ -47,9 +48,9 @@ async function buildPage(): Promise<Page> {
     asked.push(message);
     if (message.type === "lookup") return { ok: true, type: "lookup", definition: answers[`lookup:${message.query}`] ?? null };
     if (message.type === "lookupEntry") return { ok: true, type: "lookupEntry", definition: answers[`entry:${message.entry}`] ?? null };
-    if (message.type === "lookupSpan") {
-      const alternatives = spanAnswers[message.text.slice(message.startOffset, message.endOffset)] ?? [];
-      return { ok: true, type: "lookupSpan", definition: alternatives[0] ?? null, alternatives };
+    if (message.type === "lookupWord") {
+      const alternatives = wordAnswers[message.surface] ?? [answers[`lookup:${message.lemma}`]].filter((item) => !!item);
+      return { ok: true, type: "lookupWord", definition: alternatives[0] ?? null, alternatives };
     }
     if (message.type === "states") return { ok: true, type: "states", states: {}, details: {} };
     return { ok: true };

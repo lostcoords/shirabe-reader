@@ -66,7 +66,7 @@ test("every other word in an example opens", async () => {
   watashi?.click();
   await settle();
 
-  assert.ok(asked.some((message) => message.type === "lookup" && message.query === "私"),
+  assert.ok(asked.some((message) => message.type === "lookupWord" && message.lemma === "私"),
     "clicking a word in the example looks that word up, in the card already open");
 });
 

@@ -159,9 +159,14 @@ export async function captureFor(word: HTMLElement): Promise<{ sentence?: Senten
 // the background answers from the installed pack through its own LRU, which is
 // nothing beside the screenshot this save is already taking, and it is the whole
 // difference between a linked card and an orphan.
+// The entry a save travels under: the one the reader picked, else the one the
+// word's card opens, asked the way the card asks it.
 async function entryFor(word: HTMLElement): Promise<string | undefined> {
   if (word.dataset.entry) return word.dataset.entry;
-  const res = await send({ type: "lookup", query: lemmaOf(word) });
+  const surface = word.dataset.surface;
+  const res = surface
+    ? await send({ type: "lookupWord", surface, lemma: lemmaOf(word), ...(word.dataset.reading ? { reading: word.dataset.reading } : {}) })
+    : await send({ type: "lookup", query: lemmaOf(word) });
   const entry = res.ok ? res.definition?.entry : undefined;
   if (entry) word.dataset.entry = entry;
   return entry;

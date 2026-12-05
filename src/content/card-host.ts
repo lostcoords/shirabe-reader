@@ -6,7 +6,6 @@ import type { WordCardHost } from "@shirabe-org/card/word-card";
 import type { LookupResult } from "@shirabe-org/card/word-card/host";
 import { applyStudyDetails, captureFor, deckNamesFor, ignore, markKnown, save, setScanOrigin, studyUrlForWord, unignore, unmarkKnown } from "./actions.js";
 import { renderCardForm } from "./card-form.js";
-import { candidatesFor, groupsFor, isParsedWord } from "./word.js";
 import { refreshMetrics } from "./metrics-reporter.js";
 import { toast } from "./toast.js";
 import { reportEvent } from "../common/client-reporter.js";
@@ -15,7 +14,6 @@ import { reportEvent } from "../common/client-reporter.js";
 // arrives as a string is a property nobody can average.
 const stringify = (detail?: Record<string, string | number | boolean>): Record<string, string> =>
   Object.fromEntries(Object.entries(detail ?? {}).map(([key, value]) => [key, String(value)]));
-const initialEntries = new WeakMap<HTMLElement, string>();
 
 async function unavailable(query: string, message: string, entry?: string): Promise<LookupResult> {
   const config = await loadConfig();
@@ -31,49 +29,21 @@ async function unavailable(query: string, message: string, entry?: string): Prom
 
 export const extensionHost: WordCardHost = {
   async lookup(query, kind, context) {
-    if (kind !== "kanji" && context?.text && context.startOffset !== undefined && context.endOffset !== undefined) {
-      const res = await send({ type: "lookupSpan", text: context.text, startOffset: context.startOffset,
-        endOffset: context.endOffset, lemma: query, kind: context.kind, reading: context.reading, pos: context.pos,
-        inflection: context.inflection });
-      return res.ok ? { status: "found", definition: res.definition, alternatives: res.alternatives }
-        : { status: "failed", message: res.error };
-    }
-    // A lookup without sentence context keeps the direct spelling search path.
-    const res = await send({ type: "lookup", query, kind: kind === "kanji" ? "kanji" : "word" });
+    // A word the page was marked with carries Shirabe's cut and dictionary form;
+    // anything else (a hover, a kanji, a cross-reference) is looked up as text.
+    const res = kind === "word" && context?.surface
+      ? await send({ type: "lookupWord", surface: context.surface, lemma: query, ...(context.reading ? { reading: context.reading } : {}) })
+      : await send({ type: "lookup", query, kind: kind === "kanji" ? "kanji" : "word" });
     if (!res.ok && res.code === "OFFLINE_LOOKUP_UNAVAILABLE") return unavailable(query, res.error);
     if (!res.ok) return { status: "failed", message: res.error };
     // The pack is still arriving. The card is told to wait and told what to say;
     // it is never told that a pack is the reason.
-    if (res.type === "lookup" && res.dictionaryInstalling) {
-      return { status: "pending", message: "Preparing the offline dictionary…" };
-    }
-    return { status: "found", definition: res.definition };
+    if (res.dictionaryInstalling) return { status: "pending", message: "Preparing the offline dictionary…" };
+    return { status: "found", definition: res.definition, ...(res.type === "lookupWord" ? { alternatives: res.alternatives } : {}) };
   },
 
-  async lookupEntry(entry, surface, word) {
-    const groups = word ? groupsFor(word) : [];
-    if (groups.length) {
-      const res = await send({ type: "lookupParsed", entry, surface, groups });
-      return res.ok ? { status: "found", definition: res.definition, alternatives: res.alternatives }
-        : { status: "failed", message: res.error };
-    }
-    if (word && isParsedWord(word) && word.dataset.sentence) {
-      const startOffset = Number(word.dataset.targetStart);
-      const endOffset = Number(word.dataset.targetEnd);
-      if (Number.isInteger(startOffset) && Number.isInteger(endOffset)) {
-        const initialEntry = initialEntries.get(word) ?? entry;
-        const res = await send({ type: "lookupSpan", text: word.dataset.sentence, startOffset, endOffset,
-          lemma: word.dataset.lemma, kind: word.dataset.kind, reading: word.dataset.reading, pos: word.dataset.pos,
-          inflection: word.dataset.inflection ? JSON.parse(word.dataset.inflection) as string[] : undefined,
-          entry: initialEntry });
-        if (!res.ok) return { status: "failed", message: res.error };
-        const selected = initialEntries.has(word)
-          ? res.alternatives.find((candidate) => candidate.entry === entry) ?? res.definition
-          : res.definition;
-        initialEntries.set(word, initialEntry);
-        return { status: "found", definition: selected, alternatives: res.alternatives };
-      }
-    }
+  // The word the reader picked from a card's alternatives, by its handle.
+  async lookupEntry(entry, surface) {
     const res = await send({ type: "lookupEntry", entry, surface });
     if (!res.ok && res.code === "OFFLINE_LOOKUP_UNAVAILABLE") return unavailable(surface, res.error, entry);
     return res.ok ? { status: "found", definition: res.definition } : { status: "failed", message: res.error };
@@ -149,7 +119,6 @@ export const extensionHost: WordCardHost = {
     const res = await send({ type: "connect" });
     if (!res.ok) throw new Error(res.error);
   },
-  candidatesFor: (word) => candidatesFor(word),
   rememberOrigin: (word, origin) => setScanOrigin(word, origin),
   // The card's own events, into the same stream as everything else this
   // extension reports. The card never posts anywhere itself: it is a library,

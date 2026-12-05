@@ -65,9 +65,7 @@ export type Status = {
 // directly: the background worker owns the API key, the device-login
 // handshake, and rate limiting. Everything goes through these.
 export type Request =
-  // `requestId` lets the content script cancel a batch whose blocks all scrolled
-  // out of view before the online parse finished.
-  | { type: "parseBatch"; texts: string[] }
+  // Page text for Shirabe to cut into words: the only tokenizer the page meets.
   | { type: "parseBatchOnline"; texts: string[] }
   // Words and kanji are separate corpora, as on the web: a word search never
   // answers with a kanji. `kind: "kanji"` is the explicit kanji-breakdown path.
@@ -78,9 +76,9 @@ export type Request =
   // `surface` is the span they tapped, because sense restrictions are keyed on
   // the spelling in front of them.
   | { type: "lookupEntry"; entry: string; surface: string }
-  | { type: "lookupParsed"; surface: string; entry?: string; groups: string[][] }
-  | { type: "lookupSpan"; text: string; startOffset: number; endOffset: number;
-    lemma?: string; kind?: string; reading?: string; pos?: string; inflection?: string[]; entry?: string }
+  // A word Shirabe marked on the page, opened from the local dictionary by the
+  // dictionary form and reading the server gave it.
+  | { type: "lookupWord"; surface: string; lemma: string; reading?: string }
   | { type: "dictionaryStatus" }
   | { type: "installDictionary" }
   | { type: "removeDictionary" }
@@ -131,13 +129,11 @@ export type Request =
   | { type: "status" };
 
 export type Response =
-  | { ok: true; type: "parseBatch"; tokens: ParsedToken[][]; dictionaryInstalling?: boolean }
   // `studied`: each token's state is the server's, so the page needs no state lookup.
   | { ok: true; type: "parseBatchOnline"; accepted: boolean; tokens: ParsedToken[][]; studied: boolean; retryAfter?: number }
   | { ok: true; type: "lookup"; definition: Definition | null; dictionaryInstalling?: boolean }
   | { ok: true; type: "lookupEntry"; definition: Definition | null }
-  | { ok: true; type: "lookupParsed"; definition: Definition | null; alternatives: Definition[] }
-  | { ok: true; type: "lookupSpan"; definition: Definition | null; alternatives: Definition[]; groups: string[][] }
+  | { ok: true; type: "lookupWord"; definition: Definition | null; alternatives: Definition[]; dictionaryInstalling?: boolean }
   | { ok: true; type: "dictionaryStatus"; dictionary: DictionaryStatus }
   // `manifest` is set when install finished immediately (already current).
   // Long installs return without it; the popup polls dictionaryStatus instead.

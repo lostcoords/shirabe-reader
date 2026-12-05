@@ -87,7 +87,7 @@ test("a sense names what it points at, and each target opens", async () => {
   opposite?.click();
   await settle();
 
-  assert.ok(asked.some((message) => message.type === "lookup" && message.query === "閉じる"),
+  assert.ok(asked.some((message) => message.type === "lookupWord" && message.lemma === "閉じる"),
     "a cross reference a reader cannot follow is a word they have to go and type somewhere");
 });
 

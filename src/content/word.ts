@@ -1,4 +1,4 @@
-import type { ParsedToken, TokenCandidate, WordState } from "../common/types.js";
+import type { ParsedToken, WordState } from "../common/types.js";
 import { appendFurigana, furiganaSegments, hasKanji, type FuriganaSegment } from "@shirabe-org/card/word-card/furigana";
 import { cardTokenAttributes } from "@shirabe-org/card/word-card/host";
 
@@ -11,29 +11,6 @@ export { appendFurigana, furiganaSegments, hasKanji, type FuriganaSegment };
 const byLemma = new Map<string, Set<HTMLElement>>();
 
 const STATE_CLASS = /sb-(none|new|learning|due|suspended|retired|ignored)/;
-
-// The other words each span could be, for the popup's picker. A WeakMap rather
-// than a `data-` attribute: a long page has thousands of ambiguous spans and
-// this is a list of objects, so serializing it onto the DOM would cost bytes
-// and a JSON round trip per hover for something only the popup ever reads.
-// Keyed on the element, so it is collected with the element.
-const candidatesByWord = new WeakMap<HTMLElement, TokenCandidate[]>();
-const groupsByWord = new WeakMap<HTMLElement, string[][]>();
-const parsedWords = new WeakSet<HTMLElement>();
-
-// Every word the tapped span can name, best first, `[0]` being the one the
-// parser chose. Empty where the span names one word, which is most of them.
-export function candidatesFor(word: HTMLElement): TokenCandidate[] {
-  return candidatesByWord.get(word) ?? [];
-}
-
-export function groupsFor(word: HTMLElement): string[][] {
-  return groupsByWord.get(word) ?? [];
-}
-
-export function isParsedWord(word: HTMLElement): boolean {
-  return parsedWords.has(word);
-}
 
 /** The cut of one sentence as the reader saw it, and which chip they mined. */
 export type ShownCut = { surfaces: readonly string[]; index: number };
@@ -68,7 +45,6 @@ export function renderToken(token: ParsedToken, showFurigana: boolean, context?:
   if (!token.content) return document.createTextNode(token.surface);
 
   const word = document.createElement("span");
-  parsedWords.add(word);
   word.className = `sb-word sb-${token.state}`;
   for (const [name, value] of Object.entries(cardTokenAttributes(
     { ...token, reading: token.reading ?? undefined },
@@ -78,10 +54,6 @@ export function renderToken(token: ParsedToken, showFurigana: boolean, context?:
   ))) word.setAttribute(name, value);
   word.dataset.state = token.state;
   if (token.kind) word.dataset.kind = token.kind;
-  // Present only where the span names more than one word, so the popup can test
-  // for a picker rather than counting a list that is usually one long.
-  if (token.candidates?.length) candidatesByWord.set(word, token.candidates);
-  if (token.groups?.length) groupsByWord.set(word, token.groups);
   if (token.frequency != null) word.dataset.frequency = String(token.frequency);
 
   if (showFurigana && token.reading && hasKanji(token.surface)) {

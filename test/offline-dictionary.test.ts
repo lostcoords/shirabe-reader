@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
 import { packHeader, testPackManifest } from "./support/pack.js";
-import { cancelDictionaryInstall, checkDictionaryUpdate, deactivatePrivateDictionaries, dictionaryStatus, installDictionary, lookupEntryOffline, lookupKanjiOffline, lookupOffline, lookupVariants, parseOffline, removeDictionary, resolveParsedSpan, type PackManifest } from "../src/common/offline-dictionary.js";
+import { cancelDictionaryInstall, checkDictionaryUpdate, deactivatePrivateDictionaries, dictionaryStatus, installDictionary, lookupEntryOffline, lookupKanjiOffline, lookupOffline, lookupVariants, lookupWordOffline, removeDictionary, type PackManifest } from "../src/common/offline-dictionary.js";
 
 const records = [
   packHeader(),
@@ -301,7 +301,7 @@ test("an outdated stored pack is unavailable and updates without the daily delay
 
   assert.equal((await dictionaryStatus()).installed, false);
   await assert.rejects(lookupOffline("食べる", ["eng"], "https://shirabe.test"), /Install the Shirabe dictionary/);
-  await assert.rejects(parseOffline("食べる", ["eng"], "https://shirabe.test"), /Install the Shirabe dictionary/);
+  await assert.rejects(lookupWordOffline({ surface: "食べる", lemma: "食べる" }, ["eng"], "https://shirabe.test"), /Install the Shirabe dictionary/);
 
   let replacement = manifest("replacement");
   globalThis.fetch = (async (input: string | URL | Request) => (input instanceof Request ? input.url : String(input)).endsWith("/current")
@@ -407,14 +407,11 @@ test("an authenticated stack installs personal overlays and applies source chang
   assert.equal((await dictionaryStatus()).stackFingerprint, "a".repeat(16));
   const definition = await lookupOffline("言葉", ["jpn"], "https://shirabe.test");
   assert.equal(definition?.entry, "yomitan-test:1");
-  const personalSpan = await resolveParsedSpan("言葉", {
-    start: 0, length: 2, surface: "言葉", lemma: "言葉", reading: "ことば", pos: "noun", kind: "word", content: true, state: "none",
-  });
-  assert.deepEqual(personalSpan.groups, [["yomitan-test:1"]]);
-  const sharedSpan = await resolveParsedSpan("食べる", {
-    start: 0, length: 3, surface: "食べる", lemma: "食べる", reading: "たべる", pos: "verb", kind: "word", content: true, state: "none",
-  });
-  assert.deepEqual(sharedSpan.groups, [["yomitan-test:2", "jmdict:1"]]);
+  const personalWord = await lookupWordOffline({ surface: "言葉", lemma: "言葉", reading: "コトバ" }, ["jpn"], "https://shirabe.test");
+  assert.equal(personalWord.definition?.entry, "yomitan-test:1", "a marked word opens a personal dictionary's entry");
+  const sharedWord = await lookupWordOffline({ surface: "食べる", lemma: "食べる", reading: "タベル" }, ["jpn", "eng"], "https://shirabe.test");
+  assert.deepEqual(sharedWord.definition?.senses.map((sense) => sense.sourceEntry), ["yomitan-test:2", "jmdict:1"],
+    "each dictionary in the stack contributes to the one card, in stack order");
   assert.equal(definition?.senses[0]?.dictionary, "yomitan-test");
   assert.equal(definition?.senses[0]?.covered, true);
   assert.deepEqual(definition?.senses[0]?.glosses, [{ lang: "jpn", tag: "JA", text: "意味" }]);
@@ -490,7 +487,7 @@ test("an authenticated stack installs personal overlays and applies source chang
   );
 });
 
-test("installs, deinflects, parses, and rolls back a corrupt offline pack", async (context) => {
+test("installs, deinflects, looks up, and rolls back a corrupt offline pack", async (context) => {
   await removeDictionary();
 
   // This test rewires fetch a dozen times; hand it back so the rest of the
@@ -516,7 +513,7 @@ test("installs, deinflects, parses, and rolls back a corrupt offline pack", asyn
   await installDictionary("https://api.test");
   for (const query of ["首が回らなく", "首が回らなかった", "首が回らなければ"]) {
     assert.equal((await lookupOffline(query, ["eng"], "https://shirabe.test"))?.entry, "jmdict:debt-idiom", query);
-    assert.equal((await parseOffline(query, ["eng"], "https://shirabe.test"))[0]?.surface, query);
+    assert.equal((await lookupOffline(query, ["eng"], "https://shirabe.test"))?.sourceForm, query, "the whole idiom is what the hover highlights");
   }
   assert.equal((await lookupOffline("男を知った", ["eng"], "https://shirabe.test"))?.entry, "jmdict:verb-expression");
   assert.notEqual((await lookupOffline("男を知いた", ["eng"], "https://shirabe.test"))?.entry, "jmdict:verb-expression");
@@ -549,10 +546,6 @@ test("installs, deinflects, parses, and rolls back a corrupt offline pack", asyn
     { label: "Ichidan verb", code: "v1", category: "pos", scope: "group" },
   ]);
   assert.deepEqual(hierarchy?.senses[0]?.posCodes, ["n", "v5k", "v5r"]);
-  assert.deepEqual(
-    (await parseOffline("階層", ["eng"], "https://shirabe.test")).filter((token) => token.content).map((token) => token.lemma),
-    ["階層"],
-  );
   assert.deepEqual(definition?.pitch.map((pitch) => pitch.downstep), [2], "alternate-spelling pitch rows do not leak into the displayed headword");
   // The clip URL is no longer shipped per row (that was 40% of the pack): it is
   // hashed from the manifest's recipe. Recomputed here the way Audio::Clip#digest
@@ -575,28 +568,16 @@ test("installs, deinflects, parses, and rolls back a corrupt offline pack", asyn
     "a term cites its example by id and the popup gets the sentence itself, in the reader's language");
   assert.equal((await lookupOffline("猫", ["eng"], "https://shirabe.test"))?.examples[0]?.translation, "I like cats.");
 
-  const tokens = await parseOffline("昨日、食べました。", ["eng"], "https://shirabe.test");
-  assert.ok(tokens.some((token) => token.lemma === "食べる" && token.surface === "食べました"));
+  const marked = await lookupWordOffline({ surface: "食べました", lemma: "食べる", reading: "タベマシタ" }, ["eng"], "https://shirabe.test");
+  assert.equal(marked.definition?.entry, "jmdict:1", "a marked inflected word opens the entry its lemma names");
 
   // Full-width headwords (Ｔシャツ, ２ちゃんねる, Ｎ響) are ~2% of pack keys. Queries
-  // are NFKC-normalized, so the index must be too: and page text stays raw, so
-  // the token surface must keep its original width.
+  // are NFKC-normalized, so the index must be too.
   const fullWidth = await lookupOffline("Ｔシャツ", ["eng"], "https://shirabe.test");
   assert.equal(fullWidth?.headword, "Ｔシャツ");
   assert.deepEqual(fullWidth?.senses[0]?.glosses, [{ lang: "eng", tag: "EN", text: "T-shirt" }]);
   assert.equal((await lookupOffline("Tシャツ", ["eng"], "https://shirabe.test"))?.headword, "Ｔシャツ");
 
-  const expressionTokens = await parseOffline("一石二鳥は便利だ。", ["eng"], "https://shirabe.test");
-  assert.deepEqual(expressionTokens.filter((token) => token.content)[0], {
-    start: 0, length: 4, surface: "一石二鳥", reading: "いっせきにちょう",
-    // The code, not the label: `exp` is what content.css and the i+1
-    // function-word test match on. The label belongs to the popup, which reads
-    // it from the sense (asserted below).
-    // `entry` is the pack's stable slug:sourceId handle, and the reason a token
-    // carries one: it means the same thing here, on the web, and in the API,
-    // where the lemma beside it means whichever thing each tokenizer decided.
-    lemma: "一石二鳥", inflection: [], kind: "expression", entry: "jmdict:12", pos: "exp", content: true, state: "none", frequency: 80_000,
-  });
   const expressionLookup = await lookupOffline("一石二鳥", ["eng"], "https://shirabe.test");
   assert.deepEqual(expressionLookup?.senses[0]?.partsOfSpeech.map((chip) => chip.label), ["Expression"]);
   const restrictedSense = await lookupEntryOffline("jmdict:restricted-sense", "一語", ["eng"], "https://shirabe.test");
@@ -606,8 +587,6 @@ test("installs, deinflects, parses, and rolls back a corrupt offline pack", asyn
     "一語", "the card keeps its dictionary heading when the clicked form is kana");
   const contraction = await lookupEntryOffline("jmdict:contraction", "なんだ", ["eng"], "https://shirabe.test");
   assert.deepEqual([contraction?.headword, contraction?.reading, contraction?.sourceForm], ["なのだ", "なのだ", "なんだ"]);
-  const parsedContraction = (await parseOffline("なんだ。", ["eng"], "https://shirabe.test"))[0];
-  assert.deepEqual([parsedContraction?.lemma, parsedContraction?.reading], ["なんだ", "なんだ"]);
   assert.equal((await lookupEntryOffline("jmdict:counted-three", "3つ", ["eng"], "https://shirabe.test"))?.headword, "三つ");
   assert.deepEqual(expressionLookup?.senses[0]?.tags, [{ label: "Yojijukugo", code: "yoji", category: "misc" }],
     "a qualifier keeps its family, which is what colours it apart from the part of speech");
@@ -620,20 +599,6 @@ test("installs, deinflects, parses, and rolls back a corrupt offline pack", asyn
     "a form must not borrow a reading restricted to its sibling writings");
   assert.equal((await lookupOffline("良い天気", ["eng"], "https://shirabe.test"))?.reading, "よいてんき");
   assert.equal((await lookupOffline("よい天気", ["eng"], "https://shirabe.test"))?.reading, "よいてんき");
-  assert.deepEqual(
-    (await parseOffline("明日天気になる。", ["eng"], "https://shirabe.test")).filter((token) => token.content).slice(0, 2).map((token) => token.surface),
-    ["明日", "天気"],
-    "contextual parsing must not blindly consume an uncommon untagged headword",
-  );
-
-  // An out-of-dictionary katakana run (a loanword/name the pack doesn't carry)
-  // is one token, not one code point each. It stops at the script boundary, so
-  // the following particle still tokenizes on its own.
-  assert.deepEqual(
-    (await parseOffline("ミュンヘンに", ["eng"], "https://shirabe.test")).map((token) => [token.surface, token.content]),
-    [["ミュンヘン", false], ["に", true]],
-    "an unknown katakana run coalesces into a single token, split at the script boundary",
-  );
 
   // `uk` is read from the PRIMARY sense only, matching the backend's
   // `senses.first`: a uk tag on a minor later sense must not turn the kanji
@@ -683,21 +648,15 @@ test("installs, deinflects, parses, and rolls back a corrupt offline pack", asyn
   assert.equal((await lookupKanjiOffline("猫", ["eng"], "https://shirabe.test"))?.reading, "ビョウ");
   assert.equal(await lookupKanjiOffline("食べる", ["eng"], "https://shirabe.test"), null, "the kanji path takes a single character");
 
-  const corpus = "日本語を勉強していた。猫を見ました。高くなかった本を読みませんでした。書いている。";
-  const corpusTokens = await parseOffline(corpus, ["eng"], "https://shirabe.test");
-  const expectedSurfaces = ["日本語", "勉強していた", "猫", "見ました", "高くなかった", "読みませんでした", "書いている"];
-  assert.deepEqual(
-    corpusTokens.filter((token) => token.content).map((token) => [token.surface, token.lemma]),
-    [["日本語", "日本語"], ["勉強していた", "勉強する"], ["猫", "猫"], ["見ました", "見る"], ["高くなかった", "高い"], ["読みませんでした", "読む"], ["書いている", "書く"]],
-  );
+  for (const [form, base] of [["勉強していた", "勉強する"], ["見ました", "見る"], ["高くなかった", "高い"], ["読みませんでした", "読む"], ["書いている", "書く"]]) {
+    assert.equal((await lookupOffline(form, ["eng"], "https://shirabe.test"))?.headword, base, `${form} reaches ${base}`);
+  }
   // Deinflection must respect part-of-speech: いつだった must not collapse into the
-  // noun/suru-verb 逸脱 via the godan past rule (った→つ). いつ is segmented on its own.
-  const itsuTokens = await parseOffline("いつだったか", ["eng"], "https://shirabe.test");
-  const itsu = itsuTokens.find((token) => token.content);
-  assert.equal(itsu?.surface, "いつ", "いつ is not swallowed into 逸脱");
-  assert.ok(!itsuTokens.some((token) => token.lemma === "逸脱"), "逸脱 is never matched for いつだった");
+  // noun/suru-verb 逸脱 via the godan past rule (った→つ).
+  const itsu = await lookupOffline("いつだったか", ["eng"], "https://shirabe.test");
+  assert.equal(itsu?.sourceForm, "いつ", "いつ is not swallowed into 逸脱");
   // A usually-kana word leads with its kana, not its rare kanji (何時), like the site.
-  assert.equal(itsu?.lemma, "いつ", "the uk word displays as kana いつ, not 何時");
+  assert.equal(itsu?.headword, "いつ", "the uk word displays as kana いつ, not 何時");
   assert.equal((await lookupOffline("いつ", ["eng"], "https://shirabe.test"))?.headword, "いつ", "いつ lookup leads with kana");
   assert.equal((await lookupOffline("何時", ["eng"], "https://shirabe.test"))?.headword, "何時", "looking up the kanji spelling still leads with 何時");
 
@@ -723,31 +682,16 @@ test("installs, deinflects, parses, and rolls back a corrupt offline pack", asyn
   // and stretched kana collapses, so caption/subtitle spellings reach the entry :
   // while the on-page surface is preserved and a lone mora (ミ) is never folded.
   for (const surface of ["スゴイ", "すっごい", "すごーい", "すっっごーい"]) {
-    const first = (await parseOffline(surface, ["eng"], "https://shirabe.test")).find((token) => token.content);
-    assert.equal(first?.surface, surface, `${surface} keeps its on-page spelling`);
-    assert.equal(first?.lemma, "すごい", `${surface} folds/collapses to すごい`);
+    const found = await lookupOffline(surface, ["eng"], "https://shirabe.test");
+    assert.equal(found?.sourceForm, surface, `${surface} keeps its on-page spelling`);
+    assert.equal(found?.headword, "すごい", `${surface} folds/collapses to すごい`);
   }
   // A single mora is never emphasis katakana, so it must not fold: ミ would
   // otherwise become み and deinflect to 見る, shredding an unknown katakana name.
-  assert.equal(
-    (await parseOffline("ミ", ["eng"], "https://shirabe.test")).find((token) => token.content),
-    undefined,
-    "a lone katakana mora is never folded into a hiragana word",
-  );
+  assert.notEqual((await lookupOffline("ミ", ["eng"], "https://shirabe.test"))?.headword, "見る",
+    "a lone katakana mora is never folded into a hiragana word");
   // The verbatim spelling outranks a folded one: 見る stays 見る, not a folded rival.
   assert.equal((await lookupOffline("見る", ["eng"], "https://shirabe.test"))?.headword, "見る");
-
-  const intlWords = [...new Intl.Segmenter("ja", { granularity: "word" }).segment(corpus)]
-    .filter((segment) => segment.isWordLike).map((segment) => segment.segment);
-  const intlExact = expectedSurfaces.filter((surface) => intlWords.includes(surface)).length;
-  context.diagnostic(`segmentation accuracy: dictionary-prefix ${expectedSurfaces.length}/${expectedSurfaces.length} exact inflected forms; Intl.Segmenter ${intlExact}/${expectedSurfaces.length}`);
-  const benchmarkStartedAt = performance.now();
-  for (let iteration = 0; iteration < 5; iteration += 1) await parseOffline(corpus, ["eng"], "https://shirabe.test");
-  const benchmarkMs = performance.now() - benchmarkStartedAt;
-  // Diagnostic only. Wall-clock on unknown CI hardware can't be asserted without
-  // either flaking or being so loose it passes a 20x regression: which is what
-  // the old `< 10_000` bound did for a run that takes a few hundred ms.
-  context.diagnostic(`dictionary-prefix benchmark: 5 representative sentences in ${benchmarkMs.toFixed(1)} ms`);
 
   let routineRequests = 0;
   globalThis.fetch = (async () => {
@@ -755,7 +699,7 @@ test("installs, deinflects, parses, and rolls back a corrupt offline pack", asyn
     throw new Error("Offline lookup must not use the network.");
   }) as typeof fetch;
   await lookupOffline("食べました", ["spa"], "https://shirabe.test");
-  await parseOffline("食べました", ["eng"], "https://shirabe.test");
+  await lookupWordOffline({ surface: "食べました", lemma: "食べる" }, ["eng"], "https://shirabe.test");
   assert.equal(routineRequests, 0);
 
   current = manifest("v2", "0".repeat(64));

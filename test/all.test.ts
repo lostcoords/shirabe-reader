@@ -1,6 +1,5 @@
 import "./deinflection.test.js";
 import "./romaji.test.js";
-import "./context-hints.test.js";
 import "./jmdict-tags.test.js";
 import "./audio.test.js";
 import "./offline-dictionary.test.js";
@@ -17,13 +16,11 @@ import "./pro-gate.test.js";
 import "./word-marks.test.js";
 import "./save-link.test.js";
 import "./background-cache.test.js";
-import "./sweep-merge.test.js";
 import "./fixture-pack.test.js";
 // Last on purpose: each case installs a two-word pack of its own, which replaces
 // whatever is installed, and the harness shares one fake IndexedDB across files.
-import "./token-candidates.test.js";
+import "./popup-definition.test.js";
 import "./word-forms.test.js";
-import "./candidate-picker.test.js";
 import "./example-sentences.test.js";
 import "./sense-card.test.js";
 import "./word-card.test.js";

@@ -4,10 +4,10 @@ import { canMarkWords, canWriteSrs, DEFAULTS, isConnected, loadConfig, onConfigC
 import { glossLanguagesFrom } from "@shirabe-org/card/word-card/languages";
 import { isR2AudioUrl } from "@shirabe-org/card/word-card/audio";
 import { refreshRemoteHostRules } from "../common/host-rules.js";
-import { cancelDictionaryInstall, checkDictionaryUpdate, clearLocalDictionaryStack, deactivatePrivateDictionaries, disablePrivateDictionaryLookups, DictionaryNotInstalledError, dictionaryStatus, installDictionary, lookupEntryOffline, lookupGroupOffline, lookupKanjiOffline, lookupOffline, OfflineLookupUnavailableError, parseOffline, removeDictionary, resolveParsedSpan, resumeInterruptedDictionaryInstall, setActiveDictionaryStack, type DictionaryStatus } from "../common/offline-dictionary.js";
+import { cancelDictionaryInstall, checkDictionaryUpdate, clearLocalDictionaryStack, deactivatePrivateDictionaries, disablePrivateDictionaryLookups, DictionaryNotInstalledError, dictionaryStatus, installDictionary, lookupEntryOffline, lookupKanjiOffline, lookupOffline, lookupWordOffline, OfflineLookupUnavailableError, removeDictionary, resumeInterruptedDictionaryInstall, setActiveDictionaryStack, type DictionaryStatus } from "../common/offline-dictionary.js";
 import type { Deck, Failure, PageMetrics, Request, Response, Status, StudyDetails } from "../common/messages.js";
 import { studyKey, type Definition, type ParsedToken, type WordState } from "../common/types.js";
-import { captureEvent, captureException, captureMeasurement, ingestClientReport, installBackgroundErrorHandlers, setTelemetryEnabled } from "./telemetry.js";
+import { captureEvent, captureException, ingestClientReport, installBackgroundErrorHandlers, setTelemetryEnabled } from "./telemetry.js";
 import { developmentBuildLabel, readPackagedBuildId, shouldReloadDevelopmentBuild } from "../common/development-build.js";
 
 // Single API client + our own copy of the config (the client hides it). Both
@@ -252,15 +252,6 @@ async function handle(request: Request, senderTabId?: number, senderWindowId?: n
   // or a switch of account is about someone else, and is not cached.
   const epoch = profileEpoch;
   switch (request.type) {
-    case "parseBatch": {
-      try {
-        const tokens = await parseBatchLocal(request.texts);
-        return { ok: true, type: "parseBatch", tokens };
-      } catch (error) {
-        captureMeasurement("parse_failed", 1);
-        throw error;
-      }
-    }
     case "parseBatchOnline": {
       const { tokens, studied, retryAfter } = await parseBatchOnline(request.texts, epoch);
       return { ok: true, type: "parseBatchOnline", accepted: tokens !== null, tokens: tokens ?? [], studied,
@@ -301,25 +292,15 @@ async function handle(request: Request, senderTabId?: number, senderWindowId?: n
         return { ok: true, type: "lookupEntry", definition: null };
       }
     }
-    case "lookupParsed": {
-      const alternatives = await hydrateGroups(request.groups, request.surface);
-      const definition = alternatives.find((candidate) => candidate.entry === request.entry) ?? alternatives[0] ?? null;
-      return { ok: true, type: "lookupParsed", definition, alternatives };
-    }
-    case "lookupSpan": {
-      const surface = request.text.slice(request.startOffset, request.endOffset);
-      const resolved = await resolveParsedSpan(request.text, {
-        start: request.startOffset, length: request.endOffset - request.startOffset, surface,
-        lemma: request.lemma ?? surface, kind: request.kind,
-        reading: request.reading ?? null, pos: request.pos ?? "", inflection: request.inflection,
-        content: true, state: "none",
-      });
-      const alternatives = await hydrateGroups(resolved.groups, surface);
-      if (alternatives[0] && request.inflection?.length && request.entry && request.entry !== alternatives[0].entry) {
-        alternatives[0] = { ...alternatives[0], inflection: request.inflection,
-          inflectionBase: request.lemma ?? alternatives[0].inflectionBase ?? alternatives[0].headword };
+    case "lookupWord": {
+      try {
+        const { definition, alternatives } = await lookupWordOffline(request, config.languages, config.apiBase, config.audioVoice);
+        return { ok: true, type: "lookupWord", definition, alternatives };
+      } catch (error) {
+        if (!(error instanceof DictionaryNotInstalledError)) throw error;
+        void repairDictionaryInstallation().catch(() => undefined);
+        return { ok: true, type: "lookupWord", definition: null, alternatives: [], dictionaryInstalling: true };
       }
-      return { ok: true, type: "lookupSpan", definition: alternatives[0] ?? null, alternatives, groups: resolved.groups };
     }
     case "dictionaryStatus":
       return { ok: true, type: "dictionaryStatus", dictionary: { ...await dictionaryStatus(), preferencesPending: config.dictionaryStackDirty } };
@@ -456,7 +437,7 @@ async function handle(request: Request, senderTabId?: number, senderWindowId?: n
   }
 }
 
-// The word's entry is found when its card opens (`lookupSpan`), from the local
+// The word's entry is found when its card opens (`lookupWord`), from the local
 // dictionary, so a pack older than the server's dictionary still gets its marks.
 // A reader who can read their cards gets each word's state with its cut, which
 // is also what the popup reads on open: no lookup per batch.
@@ -476,26 +457,6 @@ async function parseBatchOnline(texts: string[], epoch: number): Promise<{ token
   } catch (error) {
     return { tokens: null, studied, retryAfter: error instanceof ParseRefused ? error.retryAfter : undefined };
   }
-}
-
-async function parseBatchLocal(texts: string[]): Promise<ParsedToken[][]> {
-  const startedAt = performance.now();
-  const lists: ParsedToken[][] = [];
-  for (const text of texts) {
-    lists.push(await parseOffline(text, config.languages, config.apiBase));
-  }
-  recordBackgroundPerformance("local-parse", startedAt, {
-    texts: texts.length,
-    chars: texts.reduce((sum, text) => sum + text.length, 0),
-    tokens: lists.reduce((sum, list) => sum + list.length, 0),
-  });
-  return lists;
-}
-
-async function hydrateGroups(groups: readonly string[][], surface: string): Promise<Definition[]> {
-  const definitions = await Promise.all(groups.map((group) =>
-    lookupGroupOffline(group, surface, config.languages, config.apiBase, config.audioVoice)));
-  return definitions.filter((definition): definition is Definition => definition !== null);
 }
 
 const backgroundPerformanceTotals = new Map<string, { runs: number; totalMs: number; maxMs: number }>();

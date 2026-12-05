@@ -4,7 +4,7 @@ import test from "node:test";
 import type { Response as WorkerResponse } from "../src/common/messages.js";
 import { stubBackground } from "./support/background.js";
 
-test("background messages parse locally with stable offsets and entry identity during account refresh", async () => {
+test("background lookups answer from the local pack during account refresh, and marks come from Shirabe", async () => {
   const firefox = process.env.PARITY_MESSAGE_API === "firefox";
   const { storage, tabMessages, start } = stubBackground({ firefox, tabs: [{ id: 1 }] });
   const { packHeader, packPayload, term, testPackManifest } = await import("./support/pack.js");
@@ -94,41 +94,35 @@ test("background messages parse locally with stable offsets and entry identity d
   await installDictionary("https://api.test", "Bearer access-token");
   const send = await start();
   await profileRequested;
-  let parsed: WorkerResponse;
+  let scanned: WorkerResponse;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    parsed = await Promise.race([
-      send({ type: "parseBatch", texts: ["ﾊﾞﾅﾅ。", "バナナ。"] }),
+    scanned = await Promise.race([
+      send({ type: "lookup", query: "ﾊﾞﾅﾅ。" }),
       new Promise<never>((_resolve, reject) => {
-        timer = setTimeout(() => reject(new Error("Local parse waited for the account network request")), 500);
+        timer = setTimeout(() => reject(new Error("Local lookup waited for the account network request")), 500);
       }),
     ]);
   } finally {
     clearTimeout(timer);
     finishProfiles.forEach((finish) => finish());
   }
-  assert.ok(parsed.ok && parsed.type === "parseBatch");
-  assert.equal(parsed.tokens[0][0].entry, "jmdict:banana");
-  assert.equal(parsed.tokens[0][0].surface, "ﾊﾞﾅﾅ");
-  assert.equal(parsed.tokens[0][1].start, 4);
-  assert.equal(parsed.tokens[1][1].start, 3);
-  assert.equal(onlineParses, 0);
+  assert.ok(scanned.ok && scanned.type === "lookup");
+  assert.equal(scanned.definition?.entry, "jmdict:banana");
+  assert.equal(onlineParses, 0, "a hover sends no page text");
   const marked = await send({ type: "parseBatchOnline", texts: ["ﾊﾞﾅﾅ。", "バナナ。"] });
   assert.ok(marked.ok && marked.type === "parseBatchOnline");
   assert.equal(marked.accepted, true);
-  assert.equal(marked.tokens[0][0].entry, undefined, "the card finds its entry when it opens");
+  assert.deepEqual(marked.tokens[0].map((token) => [token.surface, token.start]), [["ﾊﾞﾅﾅ", 0], ["。", 4]]);
   assert.equal(onlineParses, 1);
   parsePackRevision = "older-pack";
   const stalePack = await send({ type: "parseBatchOnline", texts: ["バナナ。"] });
   assert.ok(stalePack.ok && stalePack.type === "parseBatchOnline");
   assert.equal(stalePack.accepted, true, "marks do not depend on the installed pack");
-  const span = await send({ type: "lookupSpan", text: "バナナ。", startOffset: 0, endOffset: 3 });
-  assert.ok(span.ok && span.type === "lookupSpan");
-  assert.equal(span.definition?.entry, "jmdict:banana");
-  const parsedCard = await send({ type: "lookupParsed", surface: "バナナ", entry: "jmdict:banana",
-    groups: [["jmdict:banana"]] });
-  assert.ok(parsedCard.ok && parsedCard.type === "lookupParsed");
-  assert.deepEqual(parsedCard.alternatives.map((definition) => definition.entry), ["jmdict:banana"]);
+  const word = await send({ type: "lookupWord", surface: "ﾊﾞﾅﾅ", lemma: "バナナ" });
+  assert.ok(word.ok && word.type === "lookupWord");
+  assert.equal(word.definition?.entry, "jmdict:banana", "a marked word opens the entry its lemma names");
+  assert.deepEqual(word.alternatives.map((definition) => definition.entry), ["jmdict:banana"]);
   const romaji = await send({ type: "lookup", query: "banana" });
   assert.ok(romaji.ok && romaji.type === "lookup");
   assert.equal(romaji.definition?.entry, "jmdict:banana");

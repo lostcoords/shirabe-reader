@@ -48,14 +48,13 @@ test("a word names its other spellings, and says which are rare", async () => {
   assert.equal(forms[1]?.lang, "ja");
 });
 
-test("a parsed span without an entry passes its morphology through the card host", async () => {
+test("a marked word asks for the entry its dictionary form and reading name", async () => {
   const before = asked.length;
   await hover({ start: 0, length: 3, surface: "食べた", lemma: "食べる", reading: "タベタ",
-    pos: "verb", kind: "inflected", inflection: ["past"], entry: undefined },
+    pos: "verb", kind: "inflected", inflection: ["past"] },
   { sentence: "食べた。", start: 0 });
-  const request = asked.slice(before).find((message) => message.type === "lookupSpan");
-  assert.deepEqual(request, { type: "lookupSpan", text: "食べた。", startOffset: 0, endOffset: 3,
-    lemma: "食べる", kind: "inflected", reading: "タベタ", pos: "verb", inflection: ["past"] });
+  const request = asked.slice(before).find((message) => message.type === "lookupWord");
+  assert.deepEqual(request, { type: "lookupWord", surface: "食べた", lemma: "食べる", reading: "タベタ" });
 });
 
 test("a raw scan looks up the text from the caret, without the sentence around it", async () => {

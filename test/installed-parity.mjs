@@ -27,19 +27,13 @@ const alternative = {
   readings: [{ text: "ばなな", kind: "kana" }],
   senses: [{ glosses: { eng: ["Banana (name)"] }, partsOfSpeech: [], fields: [], misc: [], dialects: [], restrictions: [] }],
 };
-const contextTerms = [
-  ["1578850", "行く", "いく", "v5k-s", 172], ["1587040", "言う", "いう", "v5u", 145],
-  ["1546640", "要る", "いる", "v5r", 38], ["school", "学校", "がっこう", "n", 100],
-  ["teacher", "先生", "せんせい", "n", 100], ["ni", "に", "に", "prt", 1], ["to", "と", "と", "prt", 1],
-  ["skilled", "上手い", "うまい", "adj-i", 3224],
-].map(([id, headword, reading, pos, rank]) => ({
-  ...term, id: `jmdict:${id}`, headword,
-  expressions: [{ text: headword, script: "kanji", common: true, tags: [] },
-    { text: reading, script: "kana", common: true, tags: [] }],
-  readings: [{ text: reading, kind: "kana" }],
-  senses: [{ ...term.senses[0], partsOfSpeech: [pos] }],
-  frequencies: [{ source: "jiten-global", text: reading, reading, rank }],
-}));
+const skilled = {
+  ...term, id: "jmdict:skilled", headword: "上手い",
+  expressions: [{ text: "上手い", script: "kanji", common: true, tags: [] }, { text: "うまい", script: "kana", common: true, tags: [] }],
+  readings: [{ text: "うまい", kind: "kana" }],
+  senses: [{ ...term.senses[0], glosses: { eng: ["skilful"] }, partsOfSpeech: ["adj-i"] }],
+  frequencies: [{ source: "jiten-global", text: "うまい", reading: "うまい", rank: 3224 }],
+};
 const adverb = {
   ...term, id: "jmdict:well", headword: "上手く",
   expressions: [{ text: "上手く", script: "kanji", common: false, tags: [] }],
@@ -48,14 +42,14 @@ const adverb = {
   frequencies: [{ source: "jiten-global", text: "上手く", reading: "うまく", rank: 285081 }],
 };
 const payload = gzipSync([
-  { type: "header", schemaVersion: 7, languages: ["eng", "spa"], source: "Installed parity" }, term, alternative, adverb, ...contextTerms,
+  { type: "header", schemaVersion: 7, languages: ["eng", "spa"], source: "Installed parity" }, term, alternative, adverb, skilled,
 ].map((row) => JSON.stringify(row)).join("\n") + "\n");
 let origin;
 const manifest = {
   schemaVersion: 7, buildRecipeVersion: 15, minimumExtensionVersion: "0.2.6", contentRevision: "installed-parity",
   builtAt: new Date().toISOString(), artifact: "dictionary.ndjson.gz", compression: "gzip", mediaType: "application/x-ndjson",
   bytes: payload.byteLength, sha256: createHash("sha256").update(payload).digest("hex"),
-  counts: { terms: 3 + contextTerms.length, kanji: 0, sentences: 0 }, languages: ["eng", "spa"],
+  counts: { terms: 4, kanji: 0, sentences: 0 }, languages: ["eng", "spa"],
   dictionaries: [
     { slug: "jmdict", version: "installed-parity", languages: ["eng", "spa"] },
     { slug: "jmnedict", version: "installed-parity", languages: ["eng"] },
@@ -75,16 +69,14 @@ let privateDownloadAuthorized = false;
 let onlineParseRequests = 0;
 const onlineParseTexts = [];
 let parsePackRevision = manifest.contentRevision;
-const parsedWord = (surface, lemma, sourceId, position = 0, reading = lemma) => ({
+const parsedWord = (surface, lemma, position = 0, reading = lemma) => ({
   startOffset: position, endOffset: position + surface.length, surface, lemma, reading, partOfSpeech: "noun", kind: "word",
 });
 const parseFixture = (text) => {
-  if (text === "ﾊﾞﾅﾅ。") return [parsedWord("ﾊﾞﾅﾅ", "バナナ", "banana"),
-    { startOffset: 4, endOffset: 5, surface: "。", lemma: "。", kind: "symbol" }];
-  if (text === "上手く。") return [parsedWord("上手く", "上手い", "well", 0, "うまく"),
+  if (text === "上手く。") return [parsedWord("上手く", "上手い", 0, "ウマク"),
     { startOffset: 3, endOffset: 4, surface: "。", lemma: "。", kind: "symbol" }];
-  const sourceId = text.startsWith("学校") ? "1578850" : "1587040";
-  return [parsedWord("いった", sourceId === "1578850" ? "いく" : "いう", sourceId, text.indexOf("いった"))];
+  const surface = text.slice(0, -1);
+  return [parsedWord(surface, "バナナ"), { startOffset: surface.length, endOffset: text.length, surface: "。", lemma: "。", kind: "symbol" }];
 };
 const server = createServer(async (request, response) => {
   response.setHeader("Access-Control-Allow-Origin", "*");
@@ -181,29 +173,13 @@ try {
     return result.ok && result.dictionary.installed;
   }, undefined, { timeout: 15000 });
   await verifyPopupLayout(context, id);
-  const parsed = await page.evaluate(() => chrome.runtime.sendMessage({ type: "parseBatch", texts: ["ﾊﾞﾅﾅ。"] }));
-  assert.equal(parsed.ok, true, JSON.stringify(parsed));
-  assert.equal(parsed.tokens[0][0].entry, "jmdict:banana");
-  assert.equal(parsed.tokens[0][0].surface, "ﾊﾞﾅﾅ");
-  assert.equal(parsed.tokens[0][1].start, 4);
+  const marked = await page.evaluate(() => chrome.runtime.sendMessage({ type: "lookupWord", surface: "ﾊﾞﾅﾅ", lemma: "バナナ" }));
+  assert.equal(marked.ok, true, JSON.stringify(marked));
+  assert.equal(marked.definition.entry, "jmdict:banana");
   const signedOut = await page.evaluate(() => chrome.runtime.sendMessage({ type: "parseBatchOnline", texts: ["バナナ。"] }));
   assert.equal(signedOut.accepted, false, JSON.stringify(signedOut));
-  const contextual = await page.evaluate(() => chrome.runtime.sendMessage({ type: "parseBatch",
-    texts: ["学校にいった。", "先生にいった。", "「行く」と学校にいった。"] }));
-  assert.equal(contextual.ok, true, JSON.stringify(contextual));
-  for (const [index, expected] of [[0, "1578850"], [1, "1587040"], [2, "1587040"]]) {
-    const verb = contextual.tokens[index].find((token) => token.surface === "いった");
-    assert.equal(verb?.entry, `jmdict:${expected}`);
-    assert.equal(verb?.lemma, expected === "1578850" ? "いく" : "いう");
-  }
   const lookup = await page.evaluate(() => chrome.runtime.sendMessage({ type: "lookup", query: "banana" }));
   assert.equal(lookup.definition.entry, "jmdict:banana");
-  const adverbial = await page.evaluate(() => chrome.runtime.sendMessage({ type: "parseBatch", texts: ["上手く。"] }));
-  assert.equal(adverbial.ok, true, JSON.stringify(adverbial));
-  const selected = adverbial.tokens[0][0];
-  assert.equal(selected.entry, "jmdict:well");
-  assert.equal(selected.lemma, "上手い");
-  assert.equal(selected.reading, "うまく");
   const [article, tab] = await Promise.all([
     context.waitForEvent("page"),
     page.evaluate((url) => chrome.tabs.create({ url }), `${origin.replace("127.0.0.1", "localhost")}/article`),
@@ -229,18 +205,18 @@ try {
   assert.equal(await article.locator(".sb-word").count(), 0, "hover lookup leaves the rest of the page untouched");
   await article.keyboard.press("Escape");
 
+  // Signed out, subtitles are left as the page drew them: no word is cut on this
+  // device, and no cue leaves it.
   const beforeSubtitle = onlineParseRequests;
-  await article.goto(`${origin.replace("127.0.0.1", "localhost")}/subtitle`);
-  await article.locator(".asbplayer-offscreen .sb-word[data-entry='jmdict:banana']").waitFor({ timeout: 15000 });
-  await article.locator(".asbplayer-offscreen > div").evaluate((element) => { element.textContent = "上手く。"; });
-  await article.locator(".asbplayer-offscreen .sb-word[data-entry='jmdict:well']").waitFor({ timeout: 15000 });
-  assert.equal(onlineParseRequests, beforeSubtitle, `live subtitle cues stay local: ${JSON.stringify(onlineParseTexts)}`);
-
   const [subtitlePage] = await Promise.all([
     context.waitForEvent("page"),
     page.evaluate((url) => chrome.tabs.create({ url }), `${origin.replace("127.0.0.1", "localhost")}/subtitle`),
   ]);
-  await subtitlePage.locator(".asbplayer-offscreen .sb-word[data-entry='jmdict:banana']").waitFor({ timeout: 15000 });
+  await subtitlePage.waitForFunction(() => document.documentElement.hasAttribute("data-sb-marked"));
+  await subtitlePage.locator(".asbplayer-offscreen > div").evaluate((element) => { element.textContent = "上手く。"; });
+  await subtitlePage.waitForTimeout(750);
+  assert.equal(await subtitlePage.locator(".sb-word").count(), 0, "signed-out subtitles stay plain");
+  assert.equal(onlineParseRequests, beforeSubtitle, `signed-out subtitle cues stay on the page: ${JSON.stringify(onlineParseTexts)}`);
 
   await page.evaluate(async ({ accessToken, stackFingerprint }) => {
     const { config = {} } = await chrome.storage.local.get("config");
@@ -258,11 +234,11 @@ try {
   assert.equal(personalLookup.definition.senses[0].dictionary, "私の国語辞典");
   assert.equal(personalLookup.definition.senses[0].covered, true);
   assert.equal(privateDownloadAuthorized, true);
-  const personalParse = await page.evaluate(() => chrome.runtime.sendMessage({ type: "parseBatch", texts: ["ﾊﾞﾅﾅ。"] }));
-  assert.equal(personalParse.tokens[0][0].entry, "my-kokugo:banana");
+  const personalWord = await page.evaluate(() => chrome.runtime.sendMessage({ type: "lookupWord", surface: "ﾊﾞﾅﾅ", lemma: "バナナ" }));
+  assert.equal(personalWord.definition.entry, "my-kokugo:banana", "a marked word opens the reader's own dictionary first");
   // Signed in: the same command marks the page from the server's cut, and the card
   // finds its entry in the local dictionary when it opens.
-  const beforeMarks = onlineParseRequests;
+  const beforeMarks = onlineParseTexts.length;
   await article.goto(`${origin.replace("127.0.0.1", "localhost")}/article`);
   await article.waitForFunction(() => document.documentElement.hasAttribute("data-sb-marked"));
   await page.evaluate((tabId) => chrome.tabs.sendMessage(tabId, { command: "parsePage" }), tab.id);
@@ -273,7 +249,8 @@ try {
     console.error(await article.content());
     throw error;
   }
-  assert.equal(onlineParseRequests, beforeMarks + 1, "the page went to the server once");
+  assert.equal(onlineParseTexts.slice(beforeMarks).filter((texts) => texts.includes("ﾊﾞﾅﾅ。")).length, 1,
+    `the page went to the server once: ${JSON.stringify(onlineParseTexts.slice(beforeMarks))}`);
   const annotated = await word.evaluate((element) => ({ surface: element.dataset.surface, lemma: element.dataset.lemma }));
   assert.deepEqual(annotated, { surface: "ﾊﾞﾅﾅ", lemma: "バナナ" });
   assert.equal(await article.locator("p").evaluate((element) => {
@@ -293,7 +270,8 @@ try {
 
   await verifyPageControls(context, id, article, tab.id, page);
 
-  // The card for a marked word finds its entry, and holding the second key scans
+  // The card for a marked word opens the word Shirabe named (上手い, not the
+  // adverb 上手く the surface also spells), and holding the second key scans
   // the character under the pointer instead of opening the word it was cut into.
   await article.goto(`${origin.replace("127.0.0.1", "localhost")}/adverb`);
   await article.waitForFunction(() => document.documentElement.hasAttribute("data-sb-marked"));
@@ -301,7 +279,7 @@ try {
   const adverbWord = article.locator(".sb-word[data-lemma='上手い']");
   await adverbWord.waitFor({ timeout: 15000 });
   await adverbWord.hover();
-  await article.locator(".sb-host .sb-gloss-row:visible", { hasText: "well" }).waitFor({ timeout: 15000 });
+  await article.locator(".sb-host .sb-gloss-row:visible", { hasText: "skilful" }).waitFor({ timeout: 15000 });
   await article.keyboard.press("Escape");
   await article.mouse.move(0, 0);
   const insideWord = await article.locator("p .sb-word").first().boundingBox();
@@ -313,7 +291,9 @@ try {
   await article.keyboard.press("Escape");
   await article.mouse.move(0, 0);
 
-  await subtitlePage.locator(".asbplayer-offscreen .sb-word[data-entry='my-kokugo:banana']").waitFor({ timeout: 15000 });
+  // Signed in, the open subtitle page marks its line from Shirabe's cut.
+  await subtitlePage.locator(".asbplayer-offscreen > div").evaluate((element) => { element.textContent = "バナナ。"; });
+  await subtitlePage.locator(".asbplayer-offscreen .sb-word[data-lemma='バナナ']").waitFor({ timeout: 15000 });
   if (process.env.PARITY_SAVE_API) {
     const saveApi = new URL(process.env.PARITY_SAVE_API);
     assert.equal(saveApi.protocol, "http:");
@@ -363,8 +343,8 @@ try {
       console.log(JSON.stringify({ studyWrites: states }));
     }
   }
-  console.log(JSON.stringify({ extension: id, profile, installed: true, parsed: parsed.tokens, lookup: lookup.definition.entry, annotated,
-    adverb: { entry: selected.entry, lemma: selected.lemma, reading: selected.reading, popup: true },
+  console.log(JSON.stringify({ extension: id, profile, installed: true, marked: marked.definition.entry, lookup: lookup.definition.entry, annotated,
+    adverb: { popup: true },
     connectedParse: { entry: pickedWord.entry, lemma: pickedWord.lemma },
     personalStack: { entry: personalLookup.definition.entry, authorized: privateDownloadAuthorized } }));
 } finally {

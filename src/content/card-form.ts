@@ -189,8 +189,8 @@ export async function renderCardForm(host: HTMLElement, options: CardFormOptions
       origin: "tatoeba",
       capturedAt: new Date().toISOString(),
       // The cut this line shipped with, so saving it keeps the words the
-      // learner was shown rather than having the server read the line again on
-      // arrival with the other engine. Surfaces only, deliberately: an example's
+      // learner was shown rather than having the server cut the line again on
+      // arrival. Surfaces only, deliberately: an example's
       // tokens also carry the lemma the popup highlights with, and the save
       // payload is validated against a schema that takes a surface and nothing
       // else.
