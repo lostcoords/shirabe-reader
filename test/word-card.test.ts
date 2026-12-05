@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Definition } from "../src/common/types.js";
-import { answers, asked, drawn, hover, page, settle, shadow, spanAnswers } from "./support/popup-page.js";
+import { answers, asked, drawn, hover, page, settle, shadow } from "./support/popup-page.js";
 
 // The rest of the card: the word's other spellings, and its kanji.
 //
@@ -58,21 +58,21 @@ test("a parsed span without an entry passes its morphology through the card host
     lemma: "食べる", kind: "inflected", reading: "タベタ", pos: "verb", inflection: ["past"] });
 });
 
-test("a raw scan sends its sentence and caret offset to the contextual lookup", async () => {
+test("a raw scan looks up the text from the caret, without the sentence around it", async () => {
   const { popup, window } = await page();
   const before = asked.length;
-  spanAnswers["勉強する。"] = [card({ headword: "する", reading: "する", sourceForm: "する" })];
-  const scan = () => popup.scheduleTextLookup("る。", new DOMRect(0, 0, 12, 20), "勉強する。", 3, undefined,
-    "text", { immediate: true, contextual: true });
+  answers["lookup:する。"] = card({ headword: "する", reading: "する", sourceForm: "する" });
+  const scan = () => popup.scheduleTextLookup("する。", new DOMRect(0, 0, 12, 20), "勉強する。", 2, undefined,
+    "text", { immediate: true });
   scan();
   await settle();
 
-  assert.ok(asked.slice(before).some((message) => message.type === "lookupScan"
-    && message.text === "勉強する。" && message.offset === 3));
+  const sent = asked.slice(before).filter((message) => message.type === "lookup");
+  assert.deepEqual(sent, [{ type: "lookup", query: "する。", kind: "word" }]);
   assert.match(window.document.querySelector(".sb-host")?.shadowRoot?.textContent ?? "", /する/);
   scan();
   await settle();
-  assert.equal(asked.slice(before).filter((message) => message.type === "lookupScan").length, 1);
+  assert.equal(asked.slice(before).filter((message) => message.type === "lookup").length, 1, "the same caret asks once");
 });
 
 // Absence means "written one way", which is most words. A row labelled "Also

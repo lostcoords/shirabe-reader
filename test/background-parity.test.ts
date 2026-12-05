@@ -125,10 +125,6 @@ test("background messages parse locally with stable offsets and entry identity d
   const span = await send({ type: "lookupSpan", text: "バナナ。", startOffset: 0, endOffset: 3 });
   assert.ok(span.ok && span.type === "lookupSpan");
   assert.equal(span.definition?.entry, "jmdict:banana");
-  const scan = await send({ type: "lookupScan", text: "バナナ。", offset: 1 });
-  assert.ok(scan.ok && scan.type === "lookupScan");
-  assert.equal(scan.startOffset, 0);
-  assert.equal(scan.definition?.entry, "jmdict:banana");
   const parsedCard = await send({ type: "lookupParsed", surface: "バナナ", entry: "jmdict:banana",
     groups: [["jmdict:banana"]] });
   assert.ok(parsedCard.ok && parsedCard.type === "lookupParsed");

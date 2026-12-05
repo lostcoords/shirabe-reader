@@ -4,7 +4,7 @@ import { canMarkWords, canWriteSrs, DEFAULTS, isConnected, loadConfig, onConfigC
 import { glossLanguagesFrom } from "@shirabe-org/card/word-card/languages";
 import { isR2AudioUrl } from "@shirabe-org/card/word-card/audio";
 import { refreshRemoteHostRules } from "../common/host-rules.js";
-import { cancelDictionaryInstall, checkDictionaryUpdate, clearLocalDictionaryStack, deactivatePrivateDictionaries, disablePrivateDictionaryLookups, DictionaryNotInstalledError, dictionaryStatus, installDictionary, lookupEntryOffline, lookupGroupOffline, lookupKanjiOffline, lookupOffline, lookupScanOffline, OfflineLookupUnavailableError, parseOffline, removeDictionary, resolveParsedSpan, resumeInterruptedDictionaryInstall, setActiveDictionaryStack, type DictionaryStatus } from "../common/offline-dictionary.js";
+import { cancelDictionaryInstall, checkDictionaryUpdate, clearLocalDictionaryStack, deactivatePrivateDictionaries, disablePrivateDictionaryLookups, DictionaryNotInstalledError, dictionaryStatus, installDictionary, lookupEntryOffline, lookupGroupOffline, lookupKanjiOffline, lookupOffline, OfflineLookupUnavailableError, parseOffline, removeDictionary, resolveParsedSpan, resumeInterruptedDictionaryInstall, setActiveDictionaryStack, type DictionaryStatus } from "../common/offline-dictionary.js";
 import type { Deck, Failure, PageMetrics, Request, Response, Status, StudyDetails } from "../common/messages.js";
 import { studyKey, type Definition, type ParsedToken, type WordState } from "../common/types.js";
 import { captureEvent, captureException, captureMeasurement, ingestClientReport, installBackgroundErrorHandlers, setTelemetryEnabled } from "./telemetry.js";
@@ -320,14 +320,6 @@ async function handle(request: Request, senderTabId?: number, senderWindowId?: n
           inflectionBase: request.lemma ?? alternatives[0].inflectionBase ?? alternatives[0].headword };
       }
       return { ok: true, type: "lookupSpan", definition: alternatives[0] ?? null, alternatives, groups: resolved.groups };
-    }
-    case "lookupScan": {
-      const resolved = await lookupScanOffline(request.text, request.offset, config.languages, config.apiBase);
-      const startOffset = resolved?.token.start ?? request.offset;
-      const surface = resolved?.token.surface ?? request.text.slice(request.offset, request.offset + 32);
-      const alternatives = resolved?.groups.length ? await hydrateGroups(resolved.groups, surface) : [];
-      const definition = alternatives[0] ?? await lookupOffline(request.text.slice(request.offset), config.languages, config.apiBase, config.audioVoice);
-      return { ok: true, type: "lookupScan", definition, alternatives, startOffset };
     }
     case "dictionaryStatus":
       return { ok: true, type: "dictionaryStatus", dictionary: { ...await dictionaryStatus(), preferencesPending: config.dictionaryStackDirty } };

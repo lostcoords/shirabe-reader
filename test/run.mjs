@@ -20,7 +20,7 @@ const suites = [
   { name: "all.test.ts", entry: "test/all.test.ts" },
   { name: "watch-build.test.mjs", file: "test/watch-build.test.mjs" },
   { name: "development-reload-server.test.mjs", file: "test/development-reload-server.test.mjs" },
-  { name: "click-positions.test.ts", entry: "test/click-positions.test.ts" },
+  { name: "hover-scan.test.ts", entry: "test/hover-scan.test.ts" },
   { name: "background-dictionary-sync.test.ts", entry: "test/background-dictionary-sync.test.ts" },
   { name: "background-install-reporting.test.ts", entry: "test/background-install-reporting.test.ts" },
   { name: "dictionary-panel.test.ts", entry: "test/dictionary-panel.test.ts" },
@@ -32,6 +32,7 @@ const suites = [
   { name: "background-private-startup.test.ts", entry: "test/background-private-startup.test.ts" },
   { name: "background-writes.test.ts", entry: "test/background-writes.test.ts" },
   { name: "content-shortcuts.test.ts", entry: "test/content-shortcuts.test.ts" },
+  { name: "content-hover.test.ts", entry: "test/content-hover.test.ts" },
 ];
 
 const requested = process.argv.slice(2);

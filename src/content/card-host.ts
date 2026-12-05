@@ -31,11 +31,6 @@ async function unavailable(query: string, message: string, entry?: string): Prom
 
 export const extensionHost: WordCardHost = {
   async lookup(query, kind, context) {
-    if (kind === "text" && context?.text && context.startOffset !== undefined) {
-      const res = await send({ type: "lookupScan", text: context.text, offset: context.startOffset });
-      return res.ok ? { status: "found", definition: res.definition, alternatives: res.alternatives, scanStart: res.startOffset }
-        : { status: "failed", message: res.error };
-    }
     if (kind !== "kanji" && context?.text && context.startOffset !== undefined && context.endOffset !== undefined) {
       const res = await send({ type: "lookupSpan", text: context.text, startOffset: context.startOffset,
         endOffset: context.endOffset, lemma: query, kind: context.kind, reading: context.reading, pos: context.pos,

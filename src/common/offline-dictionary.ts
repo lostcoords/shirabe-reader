@@ -862,22 +862,6 @@ export async function parseOffline(text: string, languages: readonly GlossLangua
   return parsed;
 }
 
-export async function lookupScanOffline(text: string, offset: number, languages: readonly GlossLanguage[], apiBase: string): Promise<{
-  token: ParsedToken; groups: string[][];
-} | null> {
-  if (!Number.isInteger(offset) || offset < 0 || offset >= text.length) return null;
-  const start = Math.max(0, offset - 64);
-  const end = Math.min(text.length, offset + 80);
-  const context = text.slice(start, end);
-  const tokens = await parseOffline(context, languages, apiBase);
-  const at = offset - start;
-  const index = tokens.findIndex((token) => token.content && token.start <= at && at < token.start + token.length);
-  if (index < 0) return null;
-  const token = tokens[index]!;
-  const resolved = await resolveParsedSpan(context, token);
-  return { token: { ...token, start: token.start + start }, groups: resolved.groups };
-}
-
 export type ParsedSpanResolution = { groups: string[][]; entry?: string; candidates: TokenCandidate[] };
 
 export async function resolveParsedSpan(text: string, token: ParsedToken, previous?: ParsedToken): Promise<ParsedSpanResolution> {

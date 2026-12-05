@@ -245,8 +245,9 @@ function boot(): void {
   });
 
   // ── Local caret scanner ──────────────────────────────────────────────────────
-  // This path does not wrap the page or use the network. The local dictionary
-  // resolves the sentence around the caret. Parsed spans keep their state UI.
+  // This path does not wrap the page or use the network. The text from the caret
+  // on is looked up as the longest word the local dictionary holds there, the way
+  // Yomitan scans. Marked words keep their own card and state.
   let scanFrame = 0;
   let pendingPointer: MouseEvent | null = null;
   let lastPointer: MouseEvent | null = null;
@@ -269,7 +270,7 @@ function boot(): void {
   function scanPointer(event: MouseEvent, force = false): void {
     if (mode === "off" || !localDictionaryReady || (!force && !wantPopup(event))) return;
     sdkScan(event, scanInsideWord(event) ? SCAN_SKIP_INSIDE_WORD : undefined, undefined, undefined, undefined,
-      { immediate: force, contextual: true });
+      { immediate: force });
   }
 
   document.addEventListener("pointerup", (event) => {
