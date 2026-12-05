@@ -75,7 +75,7 @@
     "surface": "行きませんで",
     "base": "行く",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "行けば",
@@ -87,13 +87,13 @@
     "surface": "行きますなら",
     "base": "行く",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "行きますならば",
     "base": "行く",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "行かなければ",
@@ -105,13 +105,13 @@
     "surface": "行きませんなら",
     "base": "行く",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "行きませんならば",
     "base": "行く",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "行ける",
@@ -276,10 +276,10 @@
     "accepted": true
   },
   {
-    "surface": "行きませんまい",
+    "surface": "行きますまい",
     "base": "行く",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "行け",
@@ -297,7 +297,7 @@
     "surface": "行くな",
     "base": "行く",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "行きなさるな",
@@ -327,7 +327,7 @@
     "surface": "行きませんでしたら",
     "base": "行く",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "行ったり",
@@ -351,7 +351,7 @@
     "surface": "行きませんでしたり",
     "base": "行く",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "行き",
@@ -459,7 +459,7 @@
     "surface": "いきませんで",
     "base": "いく",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "いけば",
@@ -471,13 +471,13 @@
     "surface": "いきますなら",
     "base": "いく",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "いきますならば",
     "base": "いく",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "いかなければ",
@@ -489,13 +489,13 @@
     "surface": "いきませんなら",
     "base": "いく",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "いきませんならば",
     "base": "いく",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "いける",
@@ -660,10 +660,10 @@
     "accepted": true
   },
   {
-    "surface": "いきませんまい",
+    "surface": "いきますまい",
     "base": "いく",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "いけ",
@@ -681,7 +681,7 @@
     "surface": "いくな",
     "base": "いく",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "いきなさるな",
@@ -711,7 +711,7 @@
     "surface": "いきませんでしたら",
     "base": "いく",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "いったり",
@@ -735,7 +735,7 @@
     "surface": "いきませんでしたり",
     "base": "いく",
     "pos": "v5k-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "いき",
@@ -843,7 +843,7 @@
     "surface": "問いませんで",
     "base": "問う",
     "pos": "v5u-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "問えば",
@@ -855,13 +855,13 @@
     "surface": "問いますなら",
     "base": "問う",
     "pos": "v5u-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "問いますならば",
     "base": "問う",
     "pos": "v5u-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "問わなければ",
@@ -873,13 +873,13 @@
     "surface": "問いませんなら",
     "base": "問う",
     "pos": "v5u-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "問いませんならば",
     "base": "問う",
     "pos": "v5u-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "問える",
@@ -1044,10 +1044,10 @@
     "accepted": true
   },
   {
-    "surface": "問いませんまい",
+    "surface": "問いますまい",
     "base": "問う",
     "pos": "v5u-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "問え",
@@ -1065,7 +1065,7 @@
     "surface": "問うな",
     "base": "問う",
     "pos": "v5u-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "問いなさるな",
@@ -1095,7 +1095,7 @@
     "surface": "問いませんでしたら",
     "base": "問う",
     "pos": "v5u-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "問うたり",
@@ -1119,7 +1119,7 @@
     "surface": "問いませんでしたり",
     "base": "問う",
     "pos": "v5u-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "問い",
@@ -1167,7 +1167,7 @@
     "surface": "ない",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "ありません",
@@ -1191,7 +1191,7 @@
     "surface": "なかった",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "ありませんでした",
@@ -1215,19 +1215,19 @@
     "surface": "なくて",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "ないで",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "ありませんで",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "あれば",
@@ -1239,31 +1239,31 @@
     "surface": "ありますなら",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "ありますならば",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "なければ",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "ありませんなら",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "ありませんならば",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "あられる",
@@ -1356,10 +1356,10 @@
     "accepted": true
   },
   {
-    "surface": "ありませんまい",
+    "surface": "ありますまい",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "あれ",
@@ -1377,7 +1377,7 @@
     "surface": "あるな",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "ありなさるな",
@@ -1401,13 +1401,13 @@
     "surface": "なかったら",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "ありませんでしたら",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "あったり",
@@ -1425,13 +1425,13 @@
     "surface": "なかったり",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "ありませんでしたり",
     "base": "ある",
     "pos": "v5r-i",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "あり",
@@ -1629,7 +1629,7 @@
     "surface": "くださいませんで",
     "base": "くださる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くだされば",
@@ -1641,13 +1641,13 @@
     "surface": "くださいますなら",
     "base": "くださる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くださいますならば",
     "base": "くださる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くださらなければ",
@@ -1659,13 +1659,13 @@
     "surface": "くださいませんなら",
     "base": "くださる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くださいませんならば",
     "base": "くださる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くだされる",
@@ -1830,10 +1830,10 @@
     "accepted": true
   },
   {
-    "surface": "くださいませんまい",
+    "surface": "くださいますまい",
     "base": "くださる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "ください",
@@ -1842,22 +1842,16 @@
     "accepted": true
   },
   {
-    "surface": "くださいなさい",
+    "surface": "くださいませ",
     "base": "くださる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くださるな",
     "base": "くださる",
     "pos": "v5aru",
-    "accepted": false
-  },
-  {
-    "surface": "くださいなさるな",
-    "base": "くださる",
-    "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くださったら",
@@ -1881,7 +1875,7 @@
     "surface": "くださいませんでしたら",
     "base": "くださる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くださったり",
@@ -1905,7 +1899,13 @@
     "surface": "くださいませんでしたり",
     "base": "くださる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
+  },
+  {
+    "surface": "くださり",
+    "base": "くださる",
+    "pos": "v5aru",
+    "accepted": true
   },
   {
     "surface": "くださります",
@@ -1974,7 +1974,7 @@
     "accepted": false
   },
   {
-    "surface": "くださりませんまい",
+    "surface": "くださりますまい",
     "base": "くださる",
     "pos": "v5aru",
     "accepted": false
@@ -2020,12 +2020,6 @@
     "base": "くださる",
     "pos": "v5aru",
     "accepted": false
-  },
-  {
-    "surface": "くださり",
-    "base": "くださる",
-    "pos": "v5aru",
-    "accepted": true
   },
   {
     "surface": "下さる",
@@ -2103,7 +2097,7 @@
     "surface": "下さいませんで",
     "base": "下さる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "下されば",
@@ -2115,13 +2109,13 @@
     "surface": "下さいますなら",
     "base": "下さる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "下さいますならば",
     "base": "下さる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "下さらなければ",
@@ -2133,13 +2127,13 @@
     "surface": "下さいませんなら",
     "base": "下さる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "下さいませんならば",
     "base": "下さる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "下される",
@@ -2304,10 +2298,10 @@
     "accepted": true
   },
   {
-    "surface": "下さいませんまい",
+    "surface": "下さいますまい",
     "base": "下さる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "下さい",
@@ -2316,22 +2310,16 @@
     "accepted": true
   },
   {
-    "surface": "下さいなさい",
+    "surface": "下さいませ",
     "base": "下さる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "下さるな",
     "base": "下さる",
     "pos": "v5aru",
-    "accepted": false
-  },
-  {
-    "surface": "下さいなさるな",
-    "base": "下さる",
-    "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "下さったら",
@@ -2355,7 +2343,7 @@
     "surface": "下さいませんでしたら",
     "base": "下さる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "下さったり",
@@ -2379,7 +2367,13 @@
     "surface": "下さいませんでしたり",
     "base": "下さる",
     "pos": "v5aru",
-    "accepted": false
+    "accepted": true
+  },
+  {
+    "surface": "下さり",
+    "base": "下さる",
+    "pos": "v5aru",
+    "accepted": true
   },
   {
     "surface": "下さります",
@@ -2448,7 +2442,7 @@
     "accepted": false
   },
   {
-    "surface": "下さりませんまい",
+    "surface": "下さりますまい",
     "base": "下さる",
     "pos": "v5aru",
     "accepted": false
@@ -2494,12 +2488,6 @@
     "base": "下さる",
     "pos": "v5aru",
     "accepted": false
-  },
-  {
-    "surface": "下さり",
-    "base": "下さる",
-    "pos": "v5aru",
-    "accepted": true
   },
   {
     "surface": "くれる",
@@ -2577,7 +2565,7 @@
     "surface": "くれませんで",
     "base": "くれる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くれれば",
@@ -2589,13 +2577,13 @@
     "surface": "くれますなら",
     "base": "くれる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くれますならば",
     "base": "くれる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くれなければ",
@@ -2607,13 +2595,13 @@
     "surface": "くれませんなら",
     "base": "くれる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くれませんならば",
     "base": "くれる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くれられる",
@@ -2775,7 +2763,7 @@
     "surface": "くれるな",
     "base": "くれる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くれなさるな",
@@ -2805,7 +2793,7 @@
     "surface": "くれませんでしたら",
     "base": "くれる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くれたり",
@@ -2829,7 +2817,7 @@
     "surface": "くれませんでしたり",
     "base": "くれる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "くれろ",
@@ -2913,7 +2901,7 @@
     "surface": "呉れませんで",
     "base": "呉れる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "呉れれば",
@@ -2925,13 +2913,13 @@
     "surface": "呉れますなら",
     "base": "呉れる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "呉れますならば",
     "base": "呉れる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "呉れなければ",
@@ -2943,13 +2931,13 @@
     "surface": "呉れませんなら",
     "base": "呉れる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "呉れませんならば",
     "base": "呉れる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "呉れられる",
@@ -3111,7 +3099,7 @@
     "surface": "呉れるな",
     "base": "呉れる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "呉れなさるな",
@@ -3141,7 +3129,7 @@
     "surface": "呉れませんでしたら",
     "base": "呉れる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "呉れたり",
@@ -3165,7 +3153,7 @@
     "surface": "呉れませんでしたり",
     "base": "呉れる",
     "pos": "v1-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "呉れろ",
@@ -3183,7 +3171,7 @@
     "surface": "いいです",
     "base": "いい",
     "pos": "adj-ix",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "よくない",
@@ -3273,7 +3261,7 @@
     "surface": "いいでしょう",
     "base": "いい",
     "pos": "adj-ix",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "よかったら",
@@ -3405,7 +3393,7 @@
     "surface": "良いです",
     "base": "良い",
     "pos": "adj-ix",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "良くない",
@@ -3417,13 +3405,13 @@
     "surface": "良くないです",
     "base": "良い",
     "pos": "adj-ix",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "良くありません",
     "base": "良い",
     "pos": "adj-ix",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "良かった",
@@ -3435,7 +3423,7 @@
     "surface": "良かったです",
     "base": "良い",
     "pos": "adj-ix",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "良くなかった",
@@ -3447,13 +3435,13 @@
     "surface": "良くなかったです",
     "base": "良い",
     "pos": "adj-ix",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "良くありませんでした",
     "base": "良い",
     "pos": "adj-ix",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "良くて",
@@ -3483,7 +3471,7 @@
     "surface": "良くさせる",
     "base": "良い",
     "pos": "adj-ix",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "良かろう",
@@ -3495,7 +3483,7 @@
     "surface": "良いでしょう",
     "base": "良い",
     "pos": "adj-ix",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "良かったら",
@@ -3615,7 +3603,7 @@
     "surface": "愛しませんで",
     "base": "愛する",
     "pos": "vs-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "愛すれば",
@@ -3624,16 +3612,22 @@
     "accepted": true
   },
   {
+    "surface": "愛せば",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
     "surface": "愛しますなら",
     "base": "愛する",
     "pos": "vs-s",
-    "accepted": false
+    "accepted": true
   },
   {
-    "surface": "愛しますなれば",
+    "surface": "愛しますならば",
     "base": "愛する",
     "pos": "vs-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "愛さなければ",
@@ -3651,13 +3645,25 @@
     "surface": "愛しませんなら",
     "base": "愛する",
     "pos": "vs-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "愛しませんならば",
     "base": "愛する",
     "pos": "vs-s",
+    "accepted": true
+  },
+  {
+    "surface": "愛せる",
+    "base": "愛する",
+    "pos": "vs-s",
     "accepted": false
+  },
+  {
+    "surface": "愛せられる",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
   },
   {
     "surface": "愛しえる",
@@ -3669,7 +3675,19 @@
     "surface": "愛しうる",
     "base": "愛する",
     "pos": "vs-s",
+    "accepted": true
+  },
+  {
+    "surface": "愛せます",
+    "base": "愛する",
+    "pos": "vs-s",
     "accepted": false
+  },
+  {
+    "surface": "愛せられます",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
   },
   {
     "surface": "愛しえます",
@@ -3678,10 +3696,34 @@
     "accepted": false
   },
   {
+    "surface": "愛せない",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": false
+  },
+  {
+    "surface": "愛せられない",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
     "surface": "愛しえない",
     "base": "愛する",
     "pos": "vs-s",
     "accepted": false
+  },
+  {
+    "surface": "愛せません",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": false
+  },
+  {
+    "surface": "愛せられません",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
   },
   {
     "surface": "愛しえません",
@@ -3726,6 +3768,12 @@
     "accepted": true
   },
   {
+    "surface": "愛しさせる",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
     "surface": "愛させます",
     "base": "愛する",
     "pos": "vs-s",
@@ -3733,6 +3781,12 @@
   },
   {
     "surface": "愛さします",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
+    "surface": "愛しさせます",
     "base": "愛する",
     "pos": "vs-s",
     "accepted": true
@@ -3750,6 +3804,12 @@
     "accepted": true
   },
   {
+    "surface": "愛しさせない",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
     "surface": "愛させません",
     "base": "愛する",
     "pos": "vs-s",
@@ -3757,6 +3817,12 @@
   },
   {
     "surface": "愛さしません",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
+    "surface": "愛しさせません",
     "base": "愛する",
     "pos": "vs-s",
     "accepted": true
@@ -3792,6 +3858,12 @@
     "accepted": true
   },
   {
+    "surface": "愛そう",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
     "surface": "愛しましょう",
     "base": "愛する",
     "pos": "vs-s",
@@ -3822,6 +3894,12 @@
     "accepted": true
   },
   {
+    "surface": "愛せ",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
     "surface": "愛しなさい",
     "base": "愛する",
     "pos": "vs-s",
@@ -3831,7 +3909,7 @@
     "surface": "愛するな",
     "base": "愛する",
     "pos": "vs-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "愛しなさるな",
@@ -3867,7 +3945,7 @@
     "surface": "愛しませんでしたら",
     "base": "愛する",
     "pos": "vs-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "愛したり",
@@ -3897,7 +3975,7 @@
     "surface": "愛しませんでしたり",
     "base": "愛する",
     "pos": "vs-s",
-    "accepted": false
+    "accepted": true
   },
   {
     "surface": "愛し",

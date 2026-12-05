@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { deinflect, displayInflections, inflectionLabel, matchesPos, posConditionFlags } from "../src/common/deinflect.js";
+import { gunzipSync } from "node:zlib";
+import { deinflect, displayInflections, inflectionLabel, matchesPos, posConditionFlags, wordClasses } from "../src/common/deinflect.js";
+import irregularData from "../src/common/resources/irregular-forms.json" with { type: "json" };
 import irregularCases from "./fixtures/irregular-parity.json";
 
 // Deliberately NOT driven by Shirabe's test/tokenizer_eval/deinflection.yml,
@@ -12,6 +15,39 @@ import irregularCases from "./fixtures/irregular-parity.json";
 // The same word, two answers, both correct: one corpus could only hold one.
 
 const forms = (text: string) => deinflect(text).map((candidate) => candidate.term);
+
+// daidai's own candidates for every surface of its outside references, with
+// the irregular classes each matches, from script/deinflection-parity.rb.
+// Reader merges two candidates that differ only in class (来た reaches 来る as
+// v1 and as vk), so daidai's are merged the same way. Reader's てく and たって
+// expansions add candidates daidai has no rule for.
+test("the rule engine reaches exactly daidai's candidates", () => {
+  type Found = [term: string, inflections: string[], wordClasses: string[], baseSurface: string, accepted: string[]];
+  const parity = JSON.parse(gunzipSync(readFileSync("test/fixtures/deinflection-parity.json.gz")).toString()) as Record<string, Found[]>;
+  const codes = [...Object.keys(irregularData.regular), "vs-c"];
+  const merged = (found: Found[]) => {
+    const byKey = new Map<string, Set<string>>();
+    for (const [term, inflections, classes, base, accepted] of found) {
+      const key = `${term} [${inflections.join(", ")}] ${base}`;
+      byKey.set(key, new Set([...byKey.get(key) ?? [], ...classes, ...accepted.map((code) => `matches ${code}`)]));
+    }
+    return new Map([...byKey].map(([key, classes]) => [key, [...classes].sort().join(" ")]));
+  };
+  const mismatches: string[] = [];
+  for (const [surface, found] of Object.entries(parity)) {
+    const daidai = merged(found);
+    const reader = merged(deinflect(surface).map((form) =>
+      [form.term, form.inflections, wordClasses(form.conditions), form.baseSurface, codes.filter((code) => matchesPos(form, [code]))]));
+    const expanded = /[てで]く$|[てで]った$|[ただ]って$/u.test(surface);
+    for (const [key, classes] of daidai) {
+      if (reader.get(key) !== classes) mismatches.push(`${surface}: daidai ${key} (${classes}), Reader ${reader.has(key) ? `(${reader.get(key)})` : "none"}`);
+    }
+    for (const [key, classes] of expanded ? [] : reader) {
+      if (!daidai.has(key)) mismatches.push(`${surface}: Reader only ${key} (${classes})`);
+    }
+  }
+  assert.deepEqual(mismatches, [], "after a daidai release, rerun ruby script/deinflection-parity.rb <daidai checkout>");
+});
 
 test("na adjective adverbials retain their class in direct and contextual lookup", () => {
   for (const contextual of [false, true]) {
@@ -56,10 +92,10 @@ test("contextual deinflection retains copulas but leaves nominal predicates as s
 });
 
 test("irregular class decisions match Daidai across proper and regularized paradigms", () => {
-  for (const { surface, base, pos, accepted } of irregularCases) {
-    const negativeCommand = surface === `${base}な`;
-    assert.equal(deinflect(surface).some((candidate) => candidate.term === base && matchesPos(candidate, [pos])), accepted || negativeCommand, `${surface} → ${base} (${pos})`);
-  }
+  const mismatches = irregularCases.filter(({ surface, base, pos, accepted }) =>
+    deinflect(surface).some((candidate) => candidate.term === base && matchesPos(candidate, [pos])) !== accepted)
+    .map(({ surface, base, pos, accepted }) => `${surface} → ${base} (${pos}): daidai ${accepted}`);
+  assert.deepEqual(mismatches, []);
 });
 
 test("irregular dictionary classes reject regularized forms without rejecting their real forms", () => {
@@ -156,8 +192,8 @@ test("popup labels match the website without changing the underlying derivation"
 });
 
 test("inflection chains match daidai's, so labels read the same as the website", () => {
-  assert.deepEqual(chain("食べてる", "食べる"), ["progressive", "te-form"]);
-  assert.deepEqual(chain("食べている", "食べる"), ["progressive", "te-form"]);
+  assert.deepEqual(chain("食べてる", "食べる"), ["ongoing or resulting state (-teiru)", "te-form"]);
+  assert.deepEqual(chain("食べている", "食べる"), ["ongoing or resulting state (-teiru)", "te-form"]);
   assert.deepEqual(chain("食べました", "食べる"), ["past", "polite"]);
   assert.deepEqual(chain("食べさせられた", "食べる"), ["past", "potential / passive", "causative"]);
 });
@@ -167,7 +203,7 @@ test("inflection chains match daidai's, so labels read the same as the website",
 // shows the whole derivation rather than one opaque step. Chains are pinned
 // because the popup and the website must name the same grammar.
 test("deinflects the obligation construction to its verb", () => {
-  assert.deepEqual(chain("行かなければならない", "行く"), ["obligation (must)", "provisional (-ba)", "negative"]);
+  assert.deepEqual(chain("行かなければならない", "行く"), ["obligation (must)", "conditional (-ba)", "negative"]);
   assert.deepEqual(chain("行かなくてはいけない", "行く"), ["obligation (must)", "negative"]);
   assert.deepEqual(chain("行かないといけない", "行く"), ["obligation (must)", "negative"]);
   assert.deepEqual(chain("行かねばならない", "行く"), ["obligation (must)", "negative conditional (-neba)"]);
@@ -215,7 +251,7 @@ test("deinflects renyoukei suffixes and べき", () => {
   assert.deepEqual(chain("食べながら", "食べる"), ["simultaneous (-nagara)"]);
   assert.deepEqual(chain("読みやすい", "読む"), ["easy to (-yasui)"]);
   assert.deepEqual(chain("読みにくい", "読む"), ["hard to (-nikui)"]);
-  assert.deepEqual(chain("行くべき", "行く"), ["obligation (-beki)"]);
+  assert.deepEqual(chain("行くべき", "行く"), ["should (-beki)"]);
   assert.ok(forms("すべき").includes("する"));
 });
 
@@ -240,7 +276,7 @@ test("deinflects the polite request and further renyoukei suffixes", () => {
   assert.deepEqual(chain("読んでください", "読む"), ["polite request (-tekudasai)", "te-form"]);
   assert.ok(forms("来てください").includes("来る"));
   assert.deepEqual(chain("忘れがち", "忘れる"), ["tends to (-gachi)"]);
-  assert.deepEqual(chain("分かりかねる", "分かる"), ["cannot (-kaneru)"]);
+  assert.deepEqual(chain("分かりかねる", "分かる"), ["unable to (-kaneru)"]);
   assert.ok(forms("出しっぱなし").includes("出す"));
 });
 
@@ -268,6 +304,70 @@ test("rules are gated by grammatical condition", () => {
   assert.ok(!forms("高くなかった").includes("高る"), "an i-adjective must never deinflect as a verb");
   const found = deinflect("食べてる").find((candidate) => candidate.term === "食べる");
   assert.ok(found?.dictionaryForm, "食べる is a dictionary form");
+});
+
+// The rule gates daidai 0.5.0 added, as Reader's engine must honour them.
+const steps = (surface: string, lemma: string) => deinflect(surface).filter((candidate) => candidate.term === lemma)
+  .sort((a, b) => a.inflections.length - b.inflections.length)[0]?.inflections;
+const reaches = (surface: string, lemma: string, step?: string) =>
+  deinflect(surface).some((candidate) => candidate.term === lemma && (!step || candidate.inflections.includes(step)));
+
+test("a circumfix reads whole, its prefix adding no step of its own", () => {
+  assert.deepEqual(steps("お読みになる", "読む"), ["お〜になる"]);
+  assert.deepEqual(steps("お待ちいたしました", "待つ"), ["-た", "-ます", "お〜する"]);
+  assert.ok(deinflect("ご説明します").some((candidate) => candidate.term === "説明" && matchesPos(candidate, ["vs"])));
+});
+
+test("neither half of a circumfix reads alone", () => {
+  for (const [surface, lemma] of [["おきる", "きる"], ["お茶", "茶"], ["お読む", "読む"], ["頼りになる", "頼る"], ["おかえし", "かえる"]]) {
+    assert.ok(!reaches(surface!, lemma!), `${surface} must not read as ${lemma}`);
+  }
+});
+
+test("a rule with notAfter never follows those transforms", () => {
+  assert.ok(!reaches("こうてき", "こう", "-てくる"));
+  assert.ok(!reaches("かいてき", "かく", "-てくる"));
+  assert.deepEqual(steps("持ってくる", "持つ"), ["-てくる", "-て"]);
+});
+
+test("a kanji-stem rule needs a kanji and two characters in what it leaves", () => {
+  assert.deepEqual(steps("元気そう", "元気"), ["-そう"]);
+  assert.ok(deinflect("元気そう").some((candidate) => candidate.term === "元気" && matchesPos(candidate, ["adj-na"])));
+  assert.ok(!reaches("かんそう", "かん", "-そう"));
+  assert.deepEqual(steps("食べな", "食べる"), ["-な"]);
+  for (const [surface, lemma] of [["よびな", "よぶ"], ["みな", "みる"], ["おかしな", "おかす"]]) {
+    assert.ok(!reaches(surface!, lemma!, "-な"), `${surface} must not read as ${lemma}`);
+  }
+});
+
+test("the negative imperative and the negative te-form are one step each", () => {
+  assert.deepEqual(steps("行くな", "行く"), ["imperative negative"]);
+  assert.deepEqual(steps("食べないで", "食べる"), ["-ないで"]);
+});
+
+test("irregular classes follow daidai's paradigm", () => {
+  for (const surface of ["屈さない", "屈した", "屈せば"]) {
+    assert.ok(deinflect(surface).some((candidate) => candidate.term === "屈す" && matchesPos(candidate, ["vs-c"])), surface);
+  }
+  assert.ok(deinflect("良くありません").some((candidate) => candidate.term === "良い" && matchesPos(candidate, ["adj-ix"])));
+  // Katakana is kana: イい takes いい's よ, so イくない is no form of it.
+  assert.ok(!deinflect("イくない").some((candidate) => candidate.term === "イい" && matchesPos(candidate, ["adj-ix"])));
+  assert.ok(!deinflect("た").some((candidate) => candidate.term === "る" && matchesPos(candidate, ["v1-s"])));
+});
+
+// Daidai's test_irregular_classes_reject_a_regular_stem_under_any_rule: a stem
+// only the regular class writes is wrong under any ending, not just a generated one.
+test("irregular classes reject a regular stem under any rule", () => {
+  const accepted = (surface: string, base: string, pos: string) =>
+    deinflect(surface).some((candidate) => candidate.term === base && matchesPos(candidate, [pos]));
+  for (const [surface, base, pos] of [
+    ["いく", "いい", "adj-ix"], ["いさ", "いい", "adj-ix"], ["いそう", "いい", "adj-ix"], ["かっこいそう", "かっこいい", "adj-ix"],
+    ["行いちゃった", "行く", "v5k-s"], ["行いちまう", "行く", "v5k-s"], ["問っちゃう", "問う", "v5u-s"], ["あれる", "ある", "v5r-i"],
+  ]) assert.ok(!accepted(surface!, base!, pos!), surface);
+  for (const [surface, base, pos] of [
+    ["行っちゃう", "行く", "v5k-s"], ["行きそう", "行く", "v5k-s"], ["おっしゃりたい", "おっしゃる", "v5aru"], ["良さ", "良い", "adj-ix"],
+    ["あらず", "ある", "v5r-i"], ["いいでしょう", "いい", "adj-ix"], ["方がいいでしょう", "方がいい", "adj-ix"],
+  ]) assert.ok(accepted(surface!, base!, pos!), surface);
 });
 
 test("short commands, concessions and contracted motion retain their predicate class", () => {
