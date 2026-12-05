@@ -12,6 +12,10 @@
 // state it consumes and produces (`conditionsIn`/`conditionsOut`: Ichidan,
 // Godan, Kuru, Suru, i-adjective…), so a rule only fires when the form actually
 // permits it. A flat table happily "deinflects" 高くなかった as if 高い were a verb.
+//
+// The three tables below and test/fixtures/irregular-parity.json are written by
+// Shirabe from the daidai it runs: after a daidai release, run
+// `bin/reader export-resources <this checkout>` in Shirabe and commit the result here.
 import transformData from "./resources/japanese-transforms.json" with { type: "json" };
 import irregularData from "./resources/irregular-forms.json" with { type: "json" };
 import labelData from "./resources/inflection-labels.json" with { type: "json" };

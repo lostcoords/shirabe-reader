@@ -27,23 +27,33 @@ async function unavailable(query: string, message: string, entry?: string): Prom
 // worker, an account, and a page underneath with its own metrics and toasts. A
 // web host implements the same type with `fetch` and none of this.
 
-export const extensionHost: WordCardHost = {
-  async lookup(query, kind, context) {
-    // A word the page was marked with carries Shirabe's cut and dictionary form;
-    // anything else (a hover, a kanji, a cross-reference) is looked up as text.
-    const res = kind === "word" && context?.surface
-      ? await send({ type: "lookupWord", surface: context.surface, lemma: query, ...(context.reading ? { reading: context.reading } : {}) })
-      : await send({ type: "lookup", query, kind: kind === "kanji" ? "kanji" : "word" });
-    if (!res.ok && res.code === "OFFLINE_LOOKUP_UNAVAILABLE") return unavailable(query, res.error);
-    if (!res.ok) return { status: "failed", message: res.error };
-    // The pack is still arriving. The card is told to wait and told what to say;
-    // it is never told that a pack is the reason.
-    if (res.dictionaryInstalling) return { status: "pending", message: "Preparing the offline dictionary…" };
-    return { status: "found", definition: res.definition, ...(res.type === "lookupWord" ? { alternatives: res.alternatives } : {}) };
-  },
+// A word the page was marked with carries Shirabe's cut, dictionary form and,
+// when Shirabe named one, the entry the website opens; anything else (a hover, a
+// kanji, a cross-reference) is looked up as text.
+async function lookupText(query: string, kind: "word" | "kanji", word?: { surface: string; reading?: string; entry?: string }): Promise<LookupResult> {
+  const res = word
+    ? await send({ type: "lookupWord", surface: word.surface, lemma: query,
+      ...(word.reading ? { reading: word.reading } : {}), ...(word.entry ? { entry: word.entry } : {}) })
+    : await send({ type: "lookup", query, kind });
+  if (!res.ok && res.code === "OFFLINE_LOOKUP_UNAVAILABLE") return unavailable(query, res.error);
+  if (!res.ok) return { status: "failed", message: res.error };
+  // The pack is still arriving. The card is told to wait and told what to say;
+  // it is never told that a pack is the reason.
+  if (res.dictionaryInstalling) return { status: "pending", message: "Preparing the offline dictionary…" };
+  return { status: "found", definition: res.definition, ...(res.type === "lookupWord" ? { alternatives: res.alternatives } : {}) };
+}
 
-  // The word the reader picked from a card's alternatives, by its handle.
-  async lookupEntry(entry, surface) {
+export const extensionHost: WordCardHost = {
+  lookup: (query, kind, context) => lookupText(query, kind === "kanji" ? "kanji" : "word",
+    kind === "word" && context?.surface ? { surface: context.surface, reading: context.reading } : undefined),
+
+  // The entry Shirabe named for a marked word leads that word's card, with its
+  // other words beside it; anything else is a word the reader picked from a
+  // card's alternatives, opened by its handle alone.
+  async lookupEntry(entry, surface, word) {
+    if (word?.dataset.entry === entry && word.dataset.lemma) {
+      return lookupText(word.dataset.lemma, "word", { surface, entry, reading: word.dataset.reading });
+    }
     const res = await send({ type: "lookupEntry", entry, surface });
     if (!res.ok && res.code === "OFFLINE_LOOKUP_UNAVAILABLE") return unavailable(surface, res.error, entry);
     return res.ok ? { status: "found", definition: res.definition } : { status: "failed", message: res.error };

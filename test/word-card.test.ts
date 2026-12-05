@@ -57,6 +57,16 @@ test("a marked word asks for the entry its dictionary form and reading name", as
   assert.deepEqual(request, { type: "lookupWord", surface: "食べた", lemma: "食べる", reading: "タベタ" });
 });
 
+test("a marked word opens the entry Shirabe named for it, which a save then links", async () => {
+  const before = asked.length;
+  const word = await hover({ start: 0, length: 3, surface: "上手く", lemma: "上手い", reading: "ウマク",
+    pos: "adv", kind: "inflected", entry: "jmdict:1606560" },
+  { sentence: "上手く。", start: 0 });
+  assert.equal(word.dataset.entry, "jmdict:1606560");
+  const request = asked.slice(before).find((message) => message.type === "lookupWord");
+  assert.deepEqual(request, { type: "lookupWord", surface: "上手く", lemma: "上手い", reading: "ウマク", entry: "jmdict:1606560" });
+});
+
 test("a raw scan looks up the text from the caret, without the sentence around it", async () => {
   const { popup, window } = await page();
   const before = asked.length;

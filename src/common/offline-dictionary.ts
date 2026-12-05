@@ -619,8 +619,11 @@ const MAX_WORD_ALTERNATIVES = 7;
 // a form of する). A word that is its own lemma is looked up as written, the
 // entry read the way this occurrence reads first, so 方 read ほう opens ほう.
 // A word the pack spells neither way is reduced from its surface instead.
+// When Shirabe named the entry (`entry`, the pack handle of the parse token's
+// dictionary and sourceId) and the pack holds it, that entry leads, so the card
+// opens what the website opens; the lemma's other words follow it.
 export async function lookupWordOffline(
-  word: { surface: string; lemma: string; reading?: string | null },
+  word: { surface: string; lemma: string; reading?: string | null; entry?: string },
   languages: readonly GlossLanguage[], apiBase: string, voice?: string,
 ): Promise<{ definition: Definition | null; alternatives: Definition[] }> {
   const db = await openPublicDatabase();
@@ -634,9 +637,11 @@ export async function lookupWordOffline(
   const occurrence = word.reading && lemma === surface ? katakanaToHiragana(normalize(word.reading)) : null;
   const readsAsWritten = (hit: LookupHit): number =>
     Number(!!occurrence && hit.term.readings.some((reading) => katakanaToHiragana(normalize(reading.text)) === occurrence));
-  const hits = (await hitsForCandidates(db, generation, probes, false))
+  const named = word.entry ? await getTermByPk(db, generation, word.entry) : undefined;
+  const chosen = named && dictionaryEnabled(named.dictionary) ? [entryHit(named, word.surface)] : [];
+  const hits = [...chosen, ...(await hitsForCandidates(db, generation, probes, false))
     .sort((a, b) => readsAsWritten(b) - readsAsWritten(a) || dictionaryRung(a, b) || score(b, surface) - score(a, surface)
-      || filedRung(a, b) || ownKanjiRank(a.term) - ownKanjiRank(b.term))
+      || filedRung(a, b) || ownKanjiRank(a.term) - ownKanjiRank(b.term))]
     .filter((hit, index, all) => all.findIndex((other) => other.term.id === hit.term.id) === index);
   if (!hits.length) {
     const reduced = await lookupInDatabase(db, generation, surface, languages, apiBase, true);

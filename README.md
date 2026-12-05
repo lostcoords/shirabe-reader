@@ -86,7 +86,7 @@ npx playwright install chromium
 npm run verify:installed:chrome
 ```
 
-Shirabe's tokenizer is the only one that cuts page text into words: page marks, study colours and furigana come from `/api/v1/parse`. This extension never segments a page. Its hover lookup takes the longest dictionary word at the pointer, the way Yomitan does, and deinflects it with its own copies of the language tables in `src/common/resources/`.
+Shirabe's tokenizer is the only one that cuts page text into words: page marks, study colours and furigana come from `/api/v1/parse`. This extension never segments a page. Its hover lookup takes the longest dictionary word at the pointer, the way Yomitan does, and deinflects it with the language tables in `src/common/resources/`, which Shirabe writes from its daidai (`bin/reader export-resources` in Shirabe). A word Shirabe marked opens the entry Shirabe named for it.
 
 The Firefox install check (`npm run verify:install:firefox -- <pack dir>`) compares offline lookups with the website's search through Shirabe's `script/export_search_parity.rb`, found at `SHIRABE_PATH` (default `../shirabe`).
 

@@ -78,7 +78,7 @@ export type Request =
   | { type: "lookupEntry"; entry: string; surface: string }
   // A word Shirabe marked on the page, opened from the local dictionary by the
   // dictionary form and reading the server gave it.
-  | { type: "lookupWord"; surface: string; lemma: string; reading?: string }
+  | { type: "lookupWord"; surface: string; lemma: string; reading?: string; entry?: string }
   | { type: "dictionaryStatus" }
   | { type: "installDictionary" }
   | { type: "removeDictionary" }

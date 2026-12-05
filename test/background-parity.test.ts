@@ -82,7 +82,8 @@ test("background lookups answer from the local pack during account refresh, and 
             { startOffset: 4, endOffset: 5, surface: "。", kind: "symbol" },
           ] },
           { text: "バナナ。", tokens: [
-            { startOffset: 0, endOffset: 3, surface: "バナナ", lemma: "バナナ", partOfSpeech: "noun", kind: "word" },
+            { startOffset: 0, endOffset: 3, surface: "バナナ", lemma: "バナナ", partOfSpeech: "noun", kind: "word",
+              wordId: "バナナ-ばなな", dictionary: "jmdict", sourceId: "banana" },
             { startOffset: 3, endOffset: 4, surface: "。", kind: "symbol" },
           ] },
         ] }), { headers: { "Content-Type": "application/json" } });
@@ -114,6 +115,7 @@ test("background lookups answer from the local pack during account refresh, and 
   assert.ok(marked.ok && marked.type === "parseBatchOnline");
   assert.equal(marked.accepted, true);
   assert.deepEqual(marked.tokens[0].map((token) => [token.surface, token.start]), [["ﾊﾞﾅﾅ", 0], ["。", 4]]);
+  assert.deepEqual(marked.tokens.map(([word]) => word?.entry), [undefined, "jmdict:banana"], "the entry Shirabe opened, as the pack names it");
   assert.equal(onlineParses, 1);
   parsePackRevision = "older-pack";
   const stalePack = await send({ type: "parseBatchOnline", texts: ["バナナ。"] });

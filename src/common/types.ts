@@ -12,6 +12,7 @@ export type ParsedToken = {
   surface: string;
   reading: string | null; // this occurrence's reading, as Shirabe gave it, or null
   lemma: string; // dictionary form: what we look up / save
+  entry?: string; // the pack handle ("jmdict:1579110") of the entry Shirabe opened for this word
   inflection?: string[];
   inflectionBase?: string;
   components?: Array<{ surface: string; start: number; end: number; lemma?: string; reading?: string; pos?: string[] }>;

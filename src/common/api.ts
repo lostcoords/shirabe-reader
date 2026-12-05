@@ -50,6 +50,14 @@ function entryHandle(entry?: string): { dictionarySlug: string; sourceId: string
   return { dictionarySlug: entry.slice(0, at), sourceId: entry.slice(at + 1) };
 }
 
+// The entry Shirabe's tokenizer opened for a parsed word, as the pack's handle, so
+// the card and a save name exactly the entry the website would. `dictionary` and
+// `sourceId` arrived in @shirabe-org/api 0.13.0; the parameter is typed by shape
+// so this reads them before Reader's pin catches up.
+function parsedEntry(token: { surface: string; dictionary?: string; sourceId?: string }): string | undefined {
+  return token.dictionary && token.sourceId ? `${token.dictionary}:${token.sourceId}` : undefined;
+}
+
 export class ShirabeApi {
   private oauth: ShirabePublicClient;
 
@@ -155,6 +163,7 @@ export class ShirabeApi {
       surface: token.surface,
       reading: token.reading ?? null,
       lemma: token.lemma ?? token.surface,
+      entry: parsedEntry(token),
       inflection: token.inflection?.forms.map((form) => form.label),
       inflectionBase: token.inflection?.base,
       components: token.components?.map((part) => ({ surface: part.surface, start: part.startOffset,

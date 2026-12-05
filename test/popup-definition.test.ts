@@ -32,6 +32,17 @@ test("a marked word opens the entry read the way this occurrence reads, with the
   }
 });
 
+test("the entry Shirabe named for a marked word leads its card, ahead of the pack's own ranking", async () => {
+  const side = JSON.parse(term("jmdict:side", "方", "方", "ほう", "direction"));
+  const person = JSON.parse(term("jmdict:person", "方", "方", "かた", "person"));
+  await installTerms([JSON.stringify(side), JSON.stringify(person)]);
+  const named = await lookupWordOffline({ surface: "方", lemma: "方", reading: "ホウ", entry: "jmdict:person" }, ["eng"], HOST);
+  assert.equal(named.definition?.entry, "jmdict:person", "the website's entry, though this occurrence reads ほう");
+  assert.deepEqual(named.alternatives.map((alternative) => alternative.entry), ["jmdict:person", "jmdict:side"]);
+  const absent = await lookupWordOffline({ surface: "方", lemma: "方", reading: "ホウ", entry: "jmdict:elsewhere" }, ["eng"], HOST);
+  assert.equal(absent.definition?.entry, "jmdict:side", "an entry the pack lacks leaves the pack's own answer");
+});
+
 test("a marked word the pack does not spell by its lemma is reduced from its surface", async () => {
   await installTerms([term("jmdict:eat", "食べる", "食べる", "たべる", "to eat", true, "v1")]);
   const { definition, alternatives } = await lookupWordOffline({ surface: "食べた", lemma: "喰べる" }, ["eng"], HOST);
@@ -139,4 +150,15 @@ test("a lexical adjective adverb explains its adjective only when the inflected 
   assert.equal(popup?.inflectionBase, "上手い");
   assert.equal(popup?.baseForm, "上手く");
   assert.equal((await lookupEntryOffline("jmdict:well", "甘く", ["eng"], HOST))?.inflectionBase, undefined);
+});
+
+test("上手く marked with lemma 上手い opens the adverb Shirabe named, not the adjective its lemma spells", async () => {
+  const adverb = JSON.parse(term("jmdict:well", "上手く", "上手く", "うまく", "well", false, "adv"));
+  const skilled = JSON.parse(term("jmdict:skilled", "上手い", "上手い", "うまい", "skilled", true, "adj-i"));
+  await installTerms([adverb, skilled].map((row) => JSON.stringify(row)));
+  const word = { surface: "上手く", lemma: "上手い", reading: "ウマク" };
+  assert.equal((await lookupWordOffline(word, ["eng"], HOST)).definition?.entry, "jmdict:skilled", "by its lemma alone");
+  const named = await lookupWordOffline({ ...word, entry: "jmdict:well" }, ["eng"], HOST);
+  assert.equal(named.definition?.entry, "jmdict:well");
+  assert.deepEqual(named.alternatives.map((alternative) => alternative.entry), ["jmdict:well", "jmdict:skilled"]);
 });

@@ -20,7 +20,7 @@ Consume released `@shirabe-org/api` and `@shirabe-org/card` packages. `npm run s
 
 Shirabe's tokenizer (`app/models/tokenizer.rb`) is the single source of truth for cutting text into words. Reader never segments a page: marks, study state, furigana and word wrapping come from `/api/v1/parse`, only for a signed-in reader who shares page text. Hover lookup is Yomitan-style, the longest dictionary match from the caret plus deinflection, and needs no account. Do not add a local segmenter, merge rules or a parity corpus back.
 
-The language tables in `src/common/resources/` (deinflection transforms, irregular forms, inflection labels, romaji) are this repository's own copies. A grammar fix that changes how hover deinflects belongs here; a fix to how page text is cut belongs in Shirabe's tokenizer.
+The language tables in `src/common/resources/` (deinflection transforms, irregular forms, inflection labels, romaji) and `test/fixtures/irregular-parity.json` are copies Shirabe writes from the daidai it runs, so hover deinflects the way search does. Refresh them after a daidai release with `bin/reader export-resources <this checkout>` in Shirabe and commit them here; nothing checks that they are current. A deinflection fix belongs in daidai; a fix to how page text is cut belongs in Shirabe's tokenizer.
 
 Ranking suites run against a committed slice of the real dictionary pack. Set `SHIRABE_PACK` to a full pack's absolute path to run against it instead; `npm run fixture-pack -- <full pack> [text…]` recuts the slice.
 

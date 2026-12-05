@@ -1,3 +1,5 @@
+// The syllables are the website's transliterator's, written by Shirabe's
+// `bin/reader export-resources <this checkout>`.
 import syllables from "./resources/romaji.json";
 
 const kanaBySyllable: Readonly<Record<string, string>> = syllables;
