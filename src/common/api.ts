@@ -1,5 +1,5 @@
 import type { Config } from "./config.js";
-import { ShirabePublicClient, ShirabePublicApiError, type PublicAuthorization, type PublicCredentials, type ShirabeScope, type WordStateEntry } from "@shirabe-org/api";
+import { ShirabePublicClient, ShirabePublicApiError, type PublicAuthorization, type PublicCredentials, type ShirabeScope, type ParseToken, type WordStateEntry } from "@shirabe-org/api";
 import { glossLanguagesFrom, type GlossLanguage } from "@shirabe-org/card/word-card/languages";
 import { cardWordState } from "@shirabe-org/card/word-card/types";
 import { studyKey, type ParsedToken, type WordState } from "./types.js";
@@ -51,10 +51,8 @@ function entryHandle(entry?: string): { dictionarySlug: string; sourceId: string
 }
 
 // The entry Shirabe's tokenizer opened for a parsed word, as the pack's handle, so
-// the card and a save name exactly the entry the website would. `dictionary` and
-// `sourceId` arrived in @shirabe-org/api 0.13.0; the parameter is typed by shape
-// so this reads them before Reader's pin catches up.
-function parsedEntry(token: { surface: string; dictionary?: string; sourceId?: string }): string | undefined {
+// the card and a save name exactly the entry the website would.
+function parsedEntry(token: Pick<ParseToken, "dictionary" | "sourceId">): string | undefined {
   return token.dictionary && token.sourceId ? `${token.dictionary}:${token.sourceId}` : undefined;
 }
 
