@@ -3678,6 +3678,12 @@
     "accepted": true
   },
   {
+    "surface": "愛しられる",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
     "surface": "愛せます",
     "base": "愛する",
     "pos": "vs-s",
@@ -3694,6 +3700,12 @@
     "base": "愛する",
     "pos": "vs-s",
     "accepted": false
+  },
+  {
+    "surface": "愛しられます",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
   },
   {
     "surface": "愛せない",
@@ -3714,6 +3726,12 @@
     "accepted": false
   },
   {
+    "surface": "愛しられない",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
     "surface": "愛せません",
     "base": "愛する",
     "pos": "vs-s",
@@ -3730,6 +3748,12 @@
     "base": "愛する",
     "pos": "vs-s",
     "accepted": false
+  },
+  {
+    "surface": "愛しられません",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
   },
   {
     "surface": "愛される",
@@ -3768,6 +3792,12 @@
     "accepted": true
   },
   {
+    "surface": "愛せさせる",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
     "surface": "愛しさせる",
     "base": "愛する",
     "pos": "vs-s",
@@ -3781,6 +3811,12 @@
   },
   {
     "surface": "愛さします",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
+    "surface": "愛せさせます",
     "base": "愛する",
     "pos": "vs-s",
     "accepted": true
@@ -3804,6 +3840,12 @@
     "accepted": true
   },
   {
+    "surface": "愛せさせない",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
     "surface": "愛しさせない",
     "base": "愛する",
     "pos": "vs-s",
@@ -3817,6 +3859,12 @@
   },
   {
     "surface": "愛さしません",
+    "base": "愛する",
+    "pos": "vs-s",
+    "accepted": true
+  },
+  {
+    "surface": "愛せさせません",
     "base": "愛する",
     "pos": "vs-s",
     "accepted": true

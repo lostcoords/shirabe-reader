@@ -3075,6 +3075,15 @@
       {
         "form": "potential",
         "negative": false,
+        "polite": false,
+        "stem": 1,
+        "okuri": "られる",
+        "euphr": "し",
+        "euphk": null
+      },
+      {
+        "form": "potential",
+        "negative": false,
         "polite": true,
         "stem": 1,
         "okuri": "ます",
@@ -3097,6 +3106,15 @@
         "stem": 1,
         "okuri": "ます",
         "euphr": "しえ",
+        "euphk": null
+      },
+      {
+        "form": "potential",
+        "negative": false,
+        "polite": true,
+        "stem": 1,
+        "okuri": "られます",
+        "euphr": "し",
         "euphk": null
       },
       {
@@ -3129,6 +3147,15 @@
       {
         "form": "potential",
         "negative": true,
+        "polite": false,
+        "stem": 1,
+        "okuri": "られない",
+        "euphr": "し",
+        "euphk": null
+      },
+      {
+        "form": "potential",
+        "negative": true,
         "polite": true,
         "stem": 1,
         "okuri": "ません",
@@ -3151,6 +3178,15 @@
         "stem": 1,
         "okuri": "ません",
         "euphr": "しえ",
+        "euphk": null
+      },
+      {
+        "form": "potential",
+        "negative": true,
+        "polite": true,
+        "stem": 1,
+        "okuri": "られません",
+        "euphr": "し",
         "euphk": null
       },
       {
@@ -3174,6 +3210,15 @@
       {
         "form": "passive",
         "negative": false,
+        "polite": false,
+        "stem": 1,
+        "okuri": "られる",
+        "euphr": "し",
+        "euphk": null
+      },
+      {
+        "form": "passive",
+        "negative": false,
         "polite": true,
         "stem": 1,
         "okuri": "れます",
@@ -3187,6 +3232,15 @@
         "stem": 1,
         "okuri": "られます",
         "euphr": "せ",
+        "euphk": null
+      },
+      {
+        "form": "passive",
+        "negative": false,
+        "polite": true,
+        "stem": 1,
+        "okuri": "られます",
+        "euphr": "し",
         "euphk": null
       },
       {
@@ -3210,6 +3264,15 @@
       {
         "form": "passive",
         "negative": true,
+        "polite": false,
+        "stem": 1,
+        "okuri": "られない",
+        "euphr": "し",
+        "euphk": null
+      },
+      {
+        "form": "passive",
+        "negative": true,
         "polite": true,
         "stem": 1,
         "okuri": "れません",
@@ -3223,6 +3286,15 @@
         "stem": 1,
         "okuri": "られません",
         "euphr": "せ",
+        "euphk": null
+      },
+      {
+        "form": "passive",
+        "negative": true,
+        "polite": true,
+        "stem": 1,
+        "okuri": "られません",
+        "euphr": "し",
         "euphk": null
       },
       {
@@ -3241,6 +3313,15 @@
         "stem": 1,
         "okuri": "す",
         "euphr": "さ",
+        "euphk": null
+      },
+      {
+        "form": "causative",
+        "negative": false,
+        "polite": false,
+        "stem": 1,
+        "okuri": "させる",
+        "euphr": "せ",
         "euphk": null
       },
       {
@@ -3276,6 +3357,15 @@
         "polite": true,
         "stem": 1,
         "okuri": "させます",
+        "euphr": "せ",
+        "euphk": null
+      },
+      {
+        "form": "causative",
+        "negative": false,
+        "polite": true,
+        "stem": 1,
+        "okuri": "させます",
         "euphr": "し",
         "euphk": null
       },
@@ -3303,6 +3393,15 @@
         "polite": false,
         "stem": 1,
         "okuri": "させない",
+        "euphr": "せ",
+        "euphk": null
+      },
+      {
+        "form": "causative",
+        "negative": true,
+        "polite": false,
+        "stem": 1,
+        "okuri": "させない",
         "euphr": "し",
         "euphk": null
       },
@@ -3322,6 +3421,15 @@
         "stem": 1,
         "okuri": "しません",
         "euphr": "さ",
+        "euphk": null
+      },
+      {
+        "form": "causative",
+        "negative": true,
+        "polite": true,
+        "stem": 1,
+        "okuri": "させません",
+        "euphr": "せ",
         "euphk": null
       },
       {

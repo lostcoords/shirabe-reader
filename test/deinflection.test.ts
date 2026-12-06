@@ -19,8 +19,7 @@ const forms = (text: string) => deinflect(text).map((candidate) => candidate.ter
 // daidai's own candidates for every surface of its outside references, with
 // the irregular classes each matches, from script/deinflection-parity.rb.
 // Reader merges two candidates that differ only in class (来た reaches 来る as
-// v1 and as vk), so daidai's are merged the same way. Reader's てく and たって
-// expansions add candidates daidai has no rule for.
+// v1 and as vk), so daidai's are merged the same way.
 test("the rule engine reaches exactly daidai's candidates", () => {
   type Found = [term: string, inflections: string[], wordClasses: string[], baseSurface: string, accepted: string[]];
   const parity = JSON.parse(gunzipSync(readFileSync("test/fixtures/deinflection-parity.json.gz")).toString()) as Record<string, Found[]>;
@@ -38,11 +37,10 @@ test("the rule engine reaches exactly daidai's candidates", () => {
     const daidai = merged(found);
     const reader = merged(deinflect(surface).map((form) =>
       [form.term, form.inflections, wordClasses(form.conditions), form.baseSurface, codes.filter((code) => matchesPos(form, [code]))]));
-    const expanded = /[てで]く$|[てで]った$|[ただ]って$/u.test(surface);
     for (const [key, classes] of daidai) {
       if (reader.get(key) !== classes) mismatches.push(`${surface}: daidai ${key} (${classes}), Reader ${reader.has(key) ? `(${reader.get(key)})` : "none"}`);
     }
-    for (const [key, classes] of expanded ? [] : reader) {
+    for (const [key, classes] of reader) {
       if (!daidai.has(key)) mismatches.push(`${surface}: Reader only ${key} (${classes})`);
     }
   }
@@ -343,6 +341,23 @@ test("a kanji-stem rule needs a kanji and two characters in what it leaves", () 
 test("the negative imperative and the negative te-form are one step each", () => {
   assert.deepEqual(steps("行くな", "行く"), ["imperative negative"]);
   assert.deepEqual(steps("食べないで", "食べる"), ["-ないで"]);
+});
+
+test("たって is the concessive, after a past or an adjective's く", () => {
+  assert.deepEqual(steps("行ったって", "行く"), ["-たって"]);
+  assert.deepEqual(steps("高くたって", "高い"), ["-たって"]);
+  assert.deepEqual(steps("行かなくたって", "行く"), ["-たって", "negative"]);
+});
+
+// A step reads its transform's name: 持ってった's past comes from the てく twin
+// of -た, whose id is "-た (てく)".
+test("spoken てく and でく read as ていく, never on てくる's and ている's stems", () => {
+  assert.deepEqual(steps("持ってく", "持つ"), ["-ていく", "-て"]);
+  assert.deepEqual(steps("持ってった", "持つ"), ["-た", "-ていく", "-て"]);
+  assert.deepEqual(steps("飛んでって", "飛ぶ"), ["-て", "-ていく", "-て"]);
+  for (const surface of ["行ってきます", "食べていた"]) {
+    assert.ok(!deinflect(surface).some((candidate) => candidate.inflections.includes("-ていく")), surface);
+  }
 });
 
 test("irregular classes follow daidai's paradigm", () => {

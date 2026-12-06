@@ -24,6 +24,7 @@
     "-たい": "desiderative (-tai)",
     "-たら": "conditional (-tara)",
     "-たり": "listing (-tari)",
+    "-たって": "concessive (-tatte)",
     "-ば": "conditional (-ba)",
     "-ゃ": "conditional contraction (-ya)",
     "-ちゃ": "-te wa contraction (-cha)",
@@ -101,8 +102,7 @@
     "お〜": "honorific prefix (o-)",
     "-いたす": "humble (-itasu)",
     "-ざるを得ない": "cannot help but (-zaru o enai)",
-    "-かねない": "might well (-kanenai)",
-    "concessive_tatte": "concessive (〜たって)"
+    "-かねない": "might well (-kanenai)"
   },
   "display": {
     "suru verb": "suru verb",
@@ -129,6 +129,7 @@
     "desiderative (-tai)": "desiderative (〜たい)",
     "conditional (-tara)": "conditional (〜たら)",
     "listing (-tari)": "listing (〜たり)",
+    "concessive (-tatte)": "concessive (〜たって)",
     "conditional (-ba)": "conditional (〜ば)",
     "conditional contraction (-ya)": "conditional contraction (〜ゃ)",
     "-te wa contraction (-cha)": "〜ては contraction (〜ちゃ)",
@@ -203,7 +204,6 @@
     "humble (-itasu)": "humble (〜いたす)",
     "cannot help but (-zaru o enai)": "cannot help but (〜ざるを得ない)",
     "might well (-kanenai)": "might well (〜かねない)",
-    "concessive (〜たって)": "concessive (〜たって)",
     "potential_ranuki": "potential (ら抜き)"
   },
   "subsuming": [

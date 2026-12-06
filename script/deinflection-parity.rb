@@ -16,7 +16,8 @@ references = File.join(File.expand_path(ARGV.fetch(0)), "test/references")
 column = ->(file, index) { File.readlines(File.join(references, file), chomp: true).reject { _1.start_with?("#") }.map { _1.split("\t")[index] } }
 gates = %w[お読みになる お読みになりました お待ちいたしました ご説明します ご確認ください お洗いにならないでください おきる お茶 お読む
            頼りになる 読みになります おかえし こうてき かいてき してき かんそう 元気そう 静かそう 便利そう ありそう 楽そう
-           行くな 食べな 行きな みな おかしな よびな きれいな 食べないで 来ないで ゆいちゃう ゆっちゃう]
+           行くな 食べな 行きな みな おかしな よびな きれいな 食べないで 来ないで ゆいちゃう ゆっちゃう
+           行ったって 高くたって 持ってった 飛んでって 持ってく 行ってきます 食べていた]
 surfaces = (column.("yomitan.tsv", 2) + column.("tenten.tsv", 1) + column.("junimorph.tsv", 1) + gates).compact.uniq.sort
 
 # The classes whose paradigm matches_pos? holds a candidate to, and vs-c.
